@@ -31,10 +31,10 @@ export class MainMenu {
 
     if (state === states.VICTORY) {
       this.stateTitle.innerHTML = "MISSION <span>COMPLETE</span>";
-      this.resultCopy.textContent = "Flight test complete.";
+      this.resultCopy.textContent = `ATLAS-04 rescued · ${Math.ceil(this.game.receiver.fuel)}% receiver fuel · score ${this.game.score}`;
     } else if (state === states.GAME_OVER) {
       this.stateTitle.innerHTML = "FLIGHT <span>ENDED</span>";
-      this.resultCopy.textContent = "The flight test has ended. Reset and try again.";
+      this.resultCopy.textContent = `Ship hull depleted after ${this.game.collisions} dangerous collision(s).`;
     }
   }
 

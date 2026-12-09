@@ -21,9 +21,10 @@ function initialize() {
   const hud = new FlightHud(document.querySelector("#flight-hud"));
   const game = new Game(canvas, context, showError);
   const menu = new MainMenu(game, hud);
-  game.onUpdate = () => {
+  document.querySelector("#connect-button").addEventListener("click", () => game.interact());
+  game.onUpdate = (activeGame) => {
     if (game.state.current === GAME_CONFIG.states.PLAYING) {
-      hud.update(game.player, GAME_CONFIG.physics.maxSpeed);
+      hud.update(activeGame);
     }
   };
   game.state.set(GAME_CONFIG.states.MENU);
@@ -37,7 +38,7 @@ function initialize() {
   });
 
   game.state.subscribe((state) => {
-    if (state === GAME_CONFIG.states.MENU) hud.update(game.player, GAME_CONFIG.physics.maxSpeed);
+    if (state === GAME_CONFIG.states.MENU) hud.update(game);
   });
 
   window.addEventListener("pagehide", () => {
