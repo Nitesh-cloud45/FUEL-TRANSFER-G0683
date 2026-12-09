@@ -18,6 +18,7 @@ export class DockingSystem {
   constructor(limits = GAME_CONFIG.rescue) {
     this.limits = limits;
     this.status = "disconnected";
+    this.connectedReceiver = null;
     this.feedback = "Approach the marked fuel port";
     this.feedbackTimer = 0;
     this.disconnectTimer = 0;
@@ -26,6 +27,7 @@ export class DockingSystem {
 
   reset() {
     this.status = "disconnected";
+    this.connectedReceiver = null;
     this.feedback = "Approach the marked fuel port";
     this.feedbackTimer = 0;
     this.disconnectTimer = 0;
@@ -36,6 +38,12 @@ export class DockingSystem {
     if (this.status !== "disconnected") {
       return this.fail("Connector is already engaged");
     }
+    if (!receiver) {
+      return this.fail("No target receiver available");
+    }
+    if (receiver.rescued) {
+      return this.fail(`${receiver.name} ALREADY RESCUED`);
+    }
 
     const metrics = measureRescueAlignment(player, receiver);
     const limits = this.limits;
@@ -45,7 +53,8 @@ export class DockingSystem {
     }
 
     this.status = "connected";
-    this.feedback = "CONNECTION ESTABLISHED";
+    this.connectedReceiver = receiver;
+    this.feedback = `CONNECTION ESTABLISHED · ${receiver.name}`;
     this.feedbackTimer = 0;
     return { connected: true, metrics, message: this.feedback };
   }
@@ -55,7 +64,8 @@ export class DockingSystem {
       return this.fail("No fuel line is connected");
     }
 
-    const metrics = measureRescueAlignment(player, receiver);
+    const target = this.connectedReceiver ?? receiver;
+    const metrics = measureRescueAlignment(player, target);
     const stability = measureTransferStability(metrics, this.limits);
     if (stability.overall < this.limits.safeDisconnectStability) {
       return this.fail("CONNECTION STRESSED · STABILIZE BEFORE DISCONNECT");
@@ -81,12 +91,21 @@ export class DockingSystem {
   update(delta, player, receiver) {
     this.feedbackTimer = Math.max(0, this.feedbackTimer - delta);
     if (this.status === "connected") {
-      const metrics = measureRescueAlignment(player, receiver);
+      const target = this.connectedReceiver ?? receiver;
+      if (!target || (receiver && target !== receiver)) {
+        this.status = "disconnected";
+        this.connectedReceiver = null;
+        this.feedback = "Fuel line released · target changed";
+        this.feedbackTimer = 2.2;
+        return { broke: true, message: this.feedback };
+      }
+      const metrics = measureRescueAlignment(player, target);
       const limits = this.limits;
       if (metrics.distance > limits.maxConnectedDistance
         || metrics.alignment > limits.maxConnectedAngle
         || metrics.relativeSpeed > limits.maxConnectedSpeed) {
         this.status = "disconnected";
+        this.connectedReceiver = null;
         this.feedback = "Fuel line released · maintain alignment and low speed";
         this.feedbackTimer = 2.5;
         return { broke: true, metrics, message: this.feedback };
@@ -99,8 +118,10 @@ export class DockingSystem {
       if (this.disconnectTimer === 0) {
         this.status = "disconnected";
         const completed = this.deliveryComplete;
+        const disconnectedReceiver = this.connectedReceiver;
         this.deliveryComplete = false;
-        return { completed, disconnected: true };
+        this.connectedReceiver = null;
+        return { completed, disconnected: true, receiver: disconnectedReceiver };
       }
     }
     return null;

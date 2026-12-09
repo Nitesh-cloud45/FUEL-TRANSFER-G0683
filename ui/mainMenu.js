@@ -144,7 +144,10 @@ export class MainMenu {
       this.resultCopy.textContent = `${this.game.receivers.length} ship(s) rescued · ${this.game.level.name} · score ${this.game.score}`;
       this.nextLevelButton.hidden = !this.levelManager.isUnlocked(this.game.level.id + 1);
     } else if (state === states.GAME_OVER) {
-      const destroyedShip = this.game.player.hull <= 0 ? "G0683" : "ATLAS-04";
+      const destroyedReceiver = this.game.receivers.find((ship) => ship.hull <= 0);
+      const destroyedShip = this.game.player.hull <= 0
+        ? this.game.player.name
+        : (destroyedReceiver?.name ?? this.game.receiver?.name ?? "ATLAS-04");
       this.stateTitle.innerHTML = "RESCUE <span>FAILED</span>";
       this.resultCopy.textContent = `${destroyedShip} hull depleted after ${this.game.collisions} dangerous collision(s).`;
       this.nextLevelButton.hidden = true;

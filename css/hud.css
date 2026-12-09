@@ -1,13 +1,13 @@
 .flight-hud { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
-.hud-card { position: absolute; top: 22px; padding: 12px 14px; border: 1px solid rgba(133, 164, 220, 0.19); border-radius: 7px; background: rgba(9, 17, 36, 0.78); backdrop-filter: blur(8px); }
-.hud-speed { left: 22px; width: 142px; }
+.hud-card { position: absolute; top: 14px; padding: 10px 13px; border: 1px solid rgba(133, 164, 220, 0.19); border-radius: 7px; background: rgba(9, 17, 36, 0.78); backdrop-filter: blur(8px); }
+.hud-speed { left: 16px; width: 138px; }
 .hud-label { display: flex; align-items: center; gap: 7px; color: #8496b4; font: 8px var(--mono); letter-spacing: 0.12em; }
 .speed-readout { display: flex; align-items: baseline; gap: 7px; margin-top: 5px; }
 .speed-readout strong { color: #eef6ff; font: 500 25px var(--mono); letter-spacing: -0.08em; }
 .speed-readout span { color: #97a8c4; font: 9px var(--mono); }
 .speed-track { height: 3px; margin-top: 8px; overflow: hidden; border-radius: 5px; background: rgba(130, 157, 202, 0.17); }
 .speed-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #62e2e8, #6794ff); transition: width 100ms linear; }
-.hud-objective { right: 22px; display: grid; gap: 6px; min-width: 248px; max-width: 340px; }
+.hud-objective { right: 16px; display: grid; gap: 5px; min-width: 240px; max-width: 330px; }
 .hud-objective strong { font: 10px var(--mono); letter-spacing: 0.05em; }
 .hud-objective > span:last-child { color: #899bb8; font-size: 10px; }
 .hud-center-mark { position: absolute; top: 50%; left: 50%; width: 19px; height: 19px; transform: translate(-50%, -50%); border: 1px solid rgba(121, 218, 241, 0.37); border-radius: 50%; }
@@ -15,14 +15,14 @@
 .hud-center-mark::before { top: 8px; left: -5px; width: 27px; height: 1px; }
 .hud-center-mark::after { top: -5px; left: 8px; width: 1px; height: 27px; }
 .hud-center-mark span { top: 7px; left: 7px; width: 3px; height: 3px; border-radius: 50%; }
-.hud-controls { position: absolute; right: 22px; bottom: 20px; display: flex; align-items: center; gap: 8px; color: #91a1bb; font: 8px var(--mono); letter-spacing: 0.1em; }
+.hud-controls { position: absolute; right: 16px; bottom: 10px; display: flex; align-items: center; gap: 8px; color: #91a1bb; font: 8px var(--mono); letter-spacing: 0.1em; }
 .hud-controls kbd { min-width: 18px; height: 18px; font-size: 8px; }
 .hud-controls > span { width: 1px; height: 12px; margin: 0 4px; background: rgba(149, 171, 209, 0.35); }
 .hud-controls #fuel-jet-control { display: inline-flex; width: auto; height: auto; align-items: center; gap: 5px; margin: 0; background: none; }
 
-.rescue-readouts { position: absolute; right: 22px; bottom: 50px; left: 22px; display: grid; grid-template-columns: minmax(115px, 1fr) minmax(220px, 1.15fr) minmax(130px, 1fr); align-items: end; gap: clamp(8px, 2vw, 22px); }
+.rescue-readouts { position: absolute; right: 16px; bottom: 34px; left: 16px; display: grid; grid-template-columns: minmax(115px, 1fr) minmax(220px, 1.15fr) minmax(130px, 1fr); align-items: end; gap: clamp(8px, 2vw, 22px); }
 .fuel-card, .connection-card { border: 1px solid rgba(133, 164, 220, 0.24); border-radius: 8px; background: rgba(8, 17, 36, 0.87); box-shadow: 0 8px 26px rgba(2, 5, 15, 0.22); backdrop-filter: blur(9px); }
-.fuel-card { min-width: 0; padding: 11px 13px; }
+.fuel-card { min-width: 0; padding: 9px 12px; }
 .fuel-card > strong { display: block; margin-top: 3px; color: #eff8ff; font: 500 21px var(--mono); }
 .fuel-card > strong small { margin-left: 3px; color: #9cacc6; font-size: 10px; }
 .fuel-quantity { display: block; margin-top: 2px; color: #a9bad3; font: 7px var(--mono); letter-spacing: 0.04em; }
@@ -36,8 +36,8 @@
 .fuel-card--receiver .hud-label { color: #d7a29a; }
 .hull-readout { display: flex; justify-content: space-between; margin-top: 7px; color: #7f91ac; font: 7px var(--mono); letter-spacing: 0.08em; }
 .hull-readout b { color: #b7c8e2; font-weight: 400; }
-.connection-card { padding: 10px 12px; }
-.connection-card > div:not(.stability-track) { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.connection-card { padding: 8px 11px; }
+.connection-card > div:not(.stability-track):not(.transfer-progress) { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .connection-card > div > span { color: #8598b5; font: 7px var(--mono); letter-spacing: 0.08em; }
 .connection-card > div > strong { color: #dceaff; font: 9px var(--mono); }
 .connection-card > div > strong.metric-good { color: #73ebca; }

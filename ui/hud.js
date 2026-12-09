@@ -53,10 +53,12 @@ export class FlightHud {
     );
     this.sourceWarningPip.hidden = sourceFuelPercent > 20;
     this.sourceFuelLabel.textContent = sourceFuelPercent <= 20 ? "LOW FUEL" : "SUPPLY";
-    this.receiverWarningPip.hidden = receiverFuelPercent > 20;
-    this.receiverFuelLabel.textContent = receiverFuelPercent <= 20
-      ? `${receiver.name} · CRITICAL`
-      : receiverFuelPercent <= 50 ? `${receiver.name} · LOW FUEL` : `${receiver.name} · READY`;
+    this.receiverWarningPip.hidden = receiver.rescued || receiverFuelPercent > 20;
+    this.receiverFuelLabel.textContent = receiver.rescued
+      ? `${receiver.name} · RESCUED`
+      : receiverFuelPercent <= 20
+        ? `${receiver.name} · CRITICAL`
+        : receiverFuelPercent <= 50 ? `${receiver.name} · LOW FUEL` : `${receiver.name} · READY`;
     this.hullValue.textContent = `${Math.ceil(player.hull)}%`;
 
     const metrics = measureRescueAlignment(player, receiver);
@@ -74,15 +76,18 @@ export class FlightHud {
       "connection-card--stress",
       docking.status === "connected" && stability.overall < limits.minTransferStability + 0.12,
     );
-    const transferPercent = Math.min(100, Math.round(
-      (transfer.transferred / limits.requiredFuel) * 100,
-    ));
+    const requiredFuel = receiver.requiredFuel ?? limits.requiredFuel;
+    const transferred = receiver.transferred ?? transfer.transferred;
+    const deliveryComplete = Boolean(receiver.rescued || transfer.completed);
+    const transferPercent = requiredFuel > 0
+      ? Math.min(100, Math.round((transferred / requiredFuel) * 100))
+      : 100;
     this.transferProgressBar.style.width = `${transferPercent}%`;
     this.transferProgressBar.parentElement.setAttribute("aria-valuenow", transferPercent.toString());
-    this.transferProgressValue.textContent = `${transferPercent}% · ${transfer.transferred.toFixed(1)} u`;
-    this.fuelRequired.textContent = transfer.completed
+    this.transferProgressValue.textContent = `${transferPercent}% · ${transferred.toFixed(1)} u`;
+    this.fuelRequired.textContent = deliveryComplete
       ? "DELIVERY COMPLETE"
-      : `${Math.max(0, limits.requiredFuel - transfer.transferred).toFixed(1)} u TO GOAL`;
+      : `${Math.max(0, requiredFuel - transferred).toFixed(1)} u TO GOAL`;
     this.distanceValue.classList.toggle("metric-good", metrics.distance <= limits.maxDockDistance);
     this.alignmentValue.classList.toggle("metric-good", alignment <= limits.maxDockAngle * 57.3);
     this.relativeSpeedValue.classList.toggle("metric-good", metrics.relativeSpeed <= limits.maxDockSpeed);
@@ -101,14 +106,15 @@ export class FlightHud {
     this.connectButton.innerHTML = connected
       ? 'DISCONNECT <kbd>E</kbd>'
       : disconnecting ? "RELEASING FUEL LINE" : 'CONNECT <kbd>E</kbd>';
+    const rescuedCount = game.receivers.filter((ship) => ship.rescued).length;
     const receiverProgress = game.receivers.length > 1
-      ? ` · ${game.receiverIndex + 1}/${game.receivers.length}`
+      ? ` · ${rescuedCount}/${game.receivers.length} RESCUED`
       : "";
     this.objective.textContent = connected
-      ? `FUEL LINE SECURE · HOLD STATION${receiverProgress}`
+      ? `FUEL LINE SECURE · ${receiver.name}${receiverProgress}`
       : disconnecting
         ? docking.deliveryComplete ? "SUPPLY TRANSFERRED" : "SAFE RELEASE IN PROGRESS"
-        : "RESCUE STRANDED SHIP";
+        : `APPROACH ${receiver.name}${receiverProgress}`;
     this.status.textContent = docking.feedbackTimer > 0
       ? docking.feedback
       : connected
@@ -128,7 +134,7 @@ export class FlightHud {
     this.root.dataset.alignment = alignment.toString();
     this.root.dataset.relativeSpeed = metrics.relativeSpeed.toFixed(2);
     this.root.dataset.dockingState = docking.status;
-    this.root.dataset.fuelDelivered = transfer.transferred.toFixed(2);
+    this.root.dataset.fuelDelivered = transferred.toFixed(2);
     this.root.dataset.elapsed = time.toFixed(2);
     this.root.dataset.playerX = player.x.toFixed(1);
     this.root.dataset.playerY = player.y.toFixed(1);

@@ -11,7 +11,10 @@ export function resolveObstacleCollisions(ship, obstacles, shipRadius) {
     const distance = Math.sqrt(distanceSquared);
     const normalX = distance > 0 ? dx / distance : 1;
     const normalY = distance > 0 ? dy / distance : 0;
-    const impactSpeed = Math.max(0, -(ship.vx * normalX + ship.vy * normalY));
+    const obstacleVx = obstacle.vx ?? 0;
+    const obstacleVy = obstacle.vy ?? 0;
+    const relativeSpeed = (ship.vx - obstacleVx) * normalX + (ship.vy - obstacleVy) * normalY;
+    const impactSpeed = Math.max(0, -relativeSpeed);
     ship.x = obstacle.x + normalX * minimumDistance;
     ship.y = obstacle.y + normalY * minimumDistance;
 

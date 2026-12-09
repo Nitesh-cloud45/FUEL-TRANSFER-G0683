@@ -1,10 +1,12 @@
 export class Obstacle {
-  constructor({ type, x, y, radius, seed, destructible = false, health = 4, motion = null }) {
+  constructor({ type, x, y, radius, seed, destructible = false, health = 4, motion = null, bounds = null }) {
     this.type = type;
     this.x = x;
     this.y = y;
     this.homeX = x;
     this.homeY = y;
+    this.vx = 0;
+    this.vy = 0;
     this.radius = radius;
     this.seed = seed;
     this.destructible = destructible;
@@ -19,18 +21,40 @@ export class Obstacle {
       return 0.78 + ((Math.sin(seed + index * 4.77) + 1) / 2) * 0.27 + variation;
     });
     this.rotation = seed * 0.17;
+    if (bounds) this.applyMotion(bounds);
+  }
+
+  applyMotion(bounds) {
+    if (!this.motion || this.destroyed) {
+      this.vx = 0;
+      this.vy = 0;
+      return;
+    }
+    const angle = this.time * this.motion.speed + (this.motion.phase ?? 0);
+    const offset = Math.sin(angle);
+    const rate = Math.cos(angle) * this.motion.speed;
+    const pad = this.radius + 8;
+    if (this.motion.axis === "x") {
+      const rawX = this.homeX + offset * this.motion.amplitude * bounds.width;
+      const minX = pad;
+      const maxX = Math.max(minX, bounds.width - pad);
+      this.x = Math.max(minX, Math.min(maxX, rawX));
+      this.vx = rawX >= minX && rawX <= maxX ? rate * this.motion.amplitude * bounds.width : 0;
+      this.vy = 0;
+    } else {
+      const rawY = this.homeY + offset * this.motion.amplitude * bounds.height;
+      const minY = pad;
+      const maxY = Math.max(minY, bounds.height - pad);
+      this.y = Math.max(minY, Math.min(maxY, rawY));
+      this.vx = 0;
+      this.vy = rawY >= minY && rawY <= maxY ? rate * this.motion.amplitude * bounds.height : 0;
+    }
   }
 
   update(delta, bounds) {
     this.time += delta;
     this.impactFlash = Math.max(0, this.impactFlash - delta);
-    if (!this.motion) return;
-    const offset = Math.sin(this.time * this.motion.speed + (this.motion.phase ?? 0));
-    if (this.motion.axis === "x") {
-      this.x = this.homeX + offset * this.motion.amplitude * bounds.width;
-    } else {
-      this.y = this.homeY + offset * this.motion.amplitude * bounds.height;
-    }
+    this.applyMotion(bounds);
   }
 
   takeFuelJetImpact() {
