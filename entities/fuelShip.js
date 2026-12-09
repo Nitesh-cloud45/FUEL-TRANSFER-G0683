@@ -8,8 +8,8 @@ export class FuelShip extends SpaceShip {
       ...options,
       role: "fuel",
       name: options.name ?? "G0683",
-      fuelCapacity: GAME_CONFIG.rescue.sourceFuelCapacity,
-      fuel: GAME_CONFIG.rescue.sourceFuel,
+      fuelCapacity: options.fuelCapacity ?? GAME_CONFIG.rescue.sourceFuelCapacity,
+      fuel: options.fuel ?? GAME_CONFIG.rescue.sourceFuel,
     });
   }
 

@@ -8,8 +8,8 @@ export class ReceivingShip extends SpaceShip {
       ...options,
       role: "receiver",
       name: options.name ?? "ATLAS-04",
-      fuelCapacity: GAME_CONFIG.rescue.receiverFuelCapacity,
-      fuel: GAME_CONFIG.rescue.receiverFuel,
+      fuelCapacity: options.fuelCapacity ?? GAME_CONFIG.rescue.receiverFuelCapacity,
+      fuel: options.fuel ?? GAME_CONFIG.rescue.receiverFuel,
     });
   }
 
