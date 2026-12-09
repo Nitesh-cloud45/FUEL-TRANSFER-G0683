@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from "../js/config.js";
 import { SpaceShip } from "./spaceship.js";
+import { constrainToBounds, integrateVelocity } from "../systems/physics.js";
 
 export class ReceivingShip extends SpaceShip {
   constructor(options) {
@@ -12,7 +13,12 @@ export class ReceivingShip extends SpaceShip {
     });
   }
 
-  update(delta) {
+  update(delta, bounds) {
+    this.collisionCooldown = Math.max(0, this.collisionCooldown - delta);
+    this.vx *= Math.exp(-GAME_CONFIG.physics.receiverDriftDrag * delta);
+    this.vy *= Math.exp(-GAME_CONFIG.physics.receiverDriftDrag * delta);
+    integrateVelocity(this, delta, GAME_CONFIG.physics.receiverMaxDriftSpeed);
+    constrainToBounds(this, bounds.width, bounds.height, GAME_CONFIG.physics.boundaryMargin);
     this.updateAnimation(delta);
   }
 }

@@ -33,8 +33,9 @@ export class MainMenu {
       this.stateTitle.innerHTML = "MISSION <span>COMPLETE</span>";
       this.resultCopy.textContent = `ATLAS-04 rescued · ${Math.ceil(this.game.receiver.fuel)}% receiver fuel · score ${this.game.score}`;
     } else if (state === states.GAME_OVER) {
-      this.stateTitle.innerHTML = "FLIGHT <span>ENDED</span>";
-      this.resultCopy.textContent = `Ship hull depleted after ${this.game.collisions} dangerous collision(s).`;
+      const destroyedShip = this.game.player.hull <= 0 ? "G0683" : "ATLAS-04";
+      this.stateTitle.innerHTML = "RESCUE <span>FAILED</span>";
+      this.resultCopy.textContent = `${destroyedShip} hull depleted after ${this.game.collisions} dangerous collision(s).`;
     }
   }
 

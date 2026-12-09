@@ -54,6 +54,7 @@
 .connect-button:disabled { color: #a4b4c6; border-color: rgba(133, 164, 220, 0.18); background: rgba(41, 54, 74, 0.34); cursor: default; }
 .connect-button kbd { min-width: 18px; height: 17px; font-size: 8px; }
 .connection-card.connection-card--linked { border-color: rgba(102, 235, 202, 0.62); box-shadow: 0 0 24px rgba(54, 211, 191, 0.1); }
+.connection-card.connection-card--stress { border-color: rgba(255, 171, 95, 0.72); box-shadow: 0 0 22px rgba(255, 145, 86, 0.14); }
 .connection-card.connection-card--error { border-color: rgba(255, 145, 128, 0.64); animation: connection-warn 280ms ease-in-out 2; }
 @keyframes connection-warn { 50% { transform: translateX(3px); } }
 

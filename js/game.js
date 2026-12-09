@@ -1,7 +1,7 @@
 import { GameLoop } from "../core/gameLoop.js";
 import { InputController } from "../core/input.js";
 import { GameState } from "../core/gameState.js";
-import { resolveObstacleCollisions } from "../core/collision.js";
+import { resolveObstacleCollisions, resolveShipCollision } from "../core/collision.js";
 import { Obstacle } from "../entities/obstacle.js";
 import { ReceivingShip } from "../entities/receivingShip.js";
 import { FuelShip } from "../entities/fuelShip.js";
@@ -150,14 +150,27 @@ export class Game {
           this.obstacles,
           GAME_CONFIG.physics.shipRadius * Math.min(this.width, this.height) / 520,
         );
-        for (const contact of contacts) {
-          if (contact.impactSpeed < 82 || this.player.collisionCooldown > 0) continue;
-          const damage = Math.min(42, Math.round((contact.impactSpeed - 65) * 0.22));
-          this.player.hull = Math.max(0, this.player.hull - damage);
-          this.player.collisionCooldown = 1;
-          this.collisions += 1;
-          this.docking.showFeedback(`Hard impact · hull ${Math.ceil(this.player.hull)}% · debris blocks, not destroys`);
-          if (this.player.hull <= 0) this.state.set(GAME_CONFIG.states.GAME_OVER);
+        this.applyCollisionDamage(this.player, contacts, "Debris");
+
+        const scale = Math.min(this.width, this.height) / 520;
+        const receiverContacts = resolveObstacleCollisions(
+          this.receiver,
+          this.obstacles,
+          GAME_CONFIG.physics.receiverRadius * scale,
+        );
+        this.applyCollisionDamage(this.receiver, receiverContacts, "Receiver debris");
+
+        const shipContact = resolveShipCollision(
+          this.player,
+          this.receiver,
+          GAME_CONFIG.physics.shipRadius * scale,
+          GAME_CONFIG.physics.receiverRadius * scale,
+        );
+        if (shipContact) {
+          this.applyCollisionDamage(this.player, [shipContact], "Receiver");
+          this.applyCollisionDamage(this.receiver, [shipContact], "Refuelling ship");
+          resolveObstacleCollisions(this.player, this.obstacles, GAME_CONFIG.physics.shipRadius * scale);
+          resolveObstacleCollisions(this.receiver, this.obstacles, GAME_CONFIG.physics.receiverRadius * scale);
         }
 
         if (this.input.consumePressed("KeyE")) this.interact();
@@ -192,7 +205,7 @@ export class Game {
       }
     }
 
-    this.receiver.update(delta);
+    this.receiver.update(delta, { width: this.width, height: this.height });
     this.environment.update(delta);
     this.particles.update(delta);
     this.onUpdate(this);
@@ -267,6 +280,20 @@ export class Game {
     context.lineTo(x, y + 13);
     context.stroke();
     context.restore();
+  }
+
+  applyCollisionDamage(ship, contacts, source) {
+    for (const contact of contacts) {
+      if (contact.impactSpeed < 82 || ship.collisionCooldown > 0) continue;
+      const damage = Math.min(42, Math.round((contact.impactSpeed - 65) * 0.22));
+      ship.hull = Math.max(0, ship.hull - damage);
+      ship.collisionCooldown = 1;
+      this.collisions += 1;
+      this.docking.showFeedback(
+        `${source} impact · ${ship.name} hull ${Math.ceil(ship.hull)}%`,
+      );
+      if (ship.hull <= 0) this.state.set(GAME_CONFIG.states.GAME_OVER);
+    }
   }
 
   destroy() {

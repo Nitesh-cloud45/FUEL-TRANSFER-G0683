@@ -24,6 +24,34 @@ export function resolveObstacleCollisions(ship, obstacles, shipRadius) {
   return contacts;
 }
 
+export function resolveShipCollision(first, second, firstRadius, secondRadius) {
+  const dx = first.x - second.x;
+  const dy = first.y - second.y;
+  const minimumDistance = firstRadius + secondRadius;
+  const distanceSquared = dx * dx + dy * dy;
+  if (distanceSquared >= minimumDistance * minimumDistance) return null;
+
+  const distance = Math.sqrt(distanceSquared);
+  const normalX = distance > 0 ? dx / distance : 1;
+  const normalY = distance > 0 ? dy / distance : 0;
+  const relativeSpeed = (first.vx - second.vx) * normalX + (first.vy - second.vy) * normalY;
+  const impactSpeed = Math.max(0, -relativeSpeed);
+  const overlap = minimumDistance - distance;
+  first.x += normalX * overlap * 0.5;
+  first.y += normalY * overlap * 0.5;
+  second.x -= normalX * overlap * 0.5;
+  second.y -= normalY * overlap * 0.5;
+
+  if (impactSpeed > 0) {
+    const impulse = (1 + 0.28) * impactSpeed * 0.5;
+    first.vx += impulse * normalX;
+    first.vy += impulse * normalY;
+    second.vx -= impulse * normalX;
+    second.vy -= impulse * normalY;
+  }
+  return { impactSpeed };
+}
+
 export function distanceBetween(first, second) {
   return Math.hypot(second.x - first.x, second.y - first.y);
 }
