@@ -7,10 +7,10 @@ A modular HTML5 Canvas orbital rescue game. Pilot the G0683 refuelling ship thro
 Serve this folder over HTTP (ES modules do not run reliably from `file://`). From the project directory, use the VS Code Live Server extension or run:
 
 ```powershell
-py -m http.server 8000
+py -m http.server 8080
 ```
 
-Open `http://localhost:8000` in a modern browser. No package installation or external game assets are required.
+Open `http://localhost:8080` in a modern browser. No package installation or external game assets are required.
 
 ## Project layout
 
