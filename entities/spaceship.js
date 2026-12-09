@@ -1,5 +1,14 @@
 export class SpaceShip {
-  constructor({ x, y, angle = 0, scale = 1, role = "fuel", name = "G0683" }) {
+  constructor({
+    x,
+    y,
+    angle = 0,
+    scale = 1,
+    role = "fuel",
+    name = "G0683",
+    fuelCapacity = 100,
+    fuel = fuelCapacity,
+  }) {
     this.x = x;
     this.y = y;
     this.vx = 0;
@@ -12,7 +21,8 @@ export class SpaceShip {
     this.time = Math.random() * Math.PI * 2;
     this.enginePower = 0;
     this.reversePower = 0;
-    this.fuel = role === "receiver" ? 12 : 100;
+    this.fuelCapacity = fuelCapacity;
+    this.fuel = Math.max(0, Math.min(fuel, fuelCapacity));
     this.hull = role === "receiver" ? 100 : 100;
     this.collisionCooldown = 0;
   }

@@ -10,8 +10,10 @@ export function updateMovement(ship, input, delta, bounds) {
   const config = GAME_CONFIG.physics;
   const turning = Number(input.isDown("ArrowRight", "KeyD"))
     - Number(input.isDown("ArrowLeft", "KeyA"));
-  const thrusting = input.isDown("ArrowUp", "KeyW");
-  const reversing = input.isDown("ArrowDown", "KeyS");
+  const thrustRequested = input.isDown("ArrowUp", "KeyW");
+  const reverseRequested = input.isDown("ArrowDown", "KeyS");
+  const thrusting = thrustRequested && ship.fuel > 0;
+  const reversing = reverseRequested && ship.fuel > 0;
   const braking = input.isDown("Space");
 
   const turnAcceleration = turning === 0
@@ -23,8 +25,12 @@ export function updateMovement(ship, input, delta, bounds) {
   if (thrusting || reversing) {
     const direction = thrusting ? 1 : -1;
     const acceleration = thrusting ? config.thrustAcceleration : config.reverseAcceleration;
-    ship.vx += Math.cos(ship.angle) * acceleration * direction * delta;
-    ship.vy += Math.sin(ship.angle) * acceleration * direction * delta;
+    const fuelRate = thrusting ? config.forwardFuelRate : config.reverseFuelRate;
+    const fuelUsed = Math.min(ship.fuel, fuelRate * delta);
+    const burnFraction = delta > 0 ? fuelUsed / (fuelRate * delta) : 0;
+    ship.fuel = Math.max(0, ship.fuel - fuelUsed);
+    ship.vx += Math.cos(ship.angle) * acceleration * direction * delta * burnFraction;
+    ship.vy += Math.sin(ship.angle) * acceleration * direction * delta * burnFraction;
   }
 
   const drag = Math.exp(-(braking ? config.emergencyBrake : config.linearDrag) * delta);

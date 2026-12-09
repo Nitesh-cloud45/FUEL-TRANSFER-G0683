@@ -71,6 +71,7 @@ export class Game {
     this.player.angularVelocity = 0;
     this.player.enginePower = 0;
     this.player.reversePower = 0;
+    this.player.fuelCapacity = GAME_CONFIG.rescue.sourceFuelCapacity;
     this.player.fuel = GAME_CONFIG.rescue.sourceFuel;
     this.player.hull = GAME_CONFIG.rescue.hull;
     this.player.collisionCooldown = 0;
@@ -79,6 +80,7 @@ export class Game {
     this.receiver.vx = 0;
     this.receiver.vy = 0;
     this.receiver.angle = this.level.receiver.angle;
+    this.receiver.fuelCapacity = GAME_CONFIG.rescue.receiverFuelCapacity;
     this.receiver.fuel = GAME_CONFIG.rescue.receiverFuel;
     this.receiver.hull = GAME_CONFIG.rescue.hull;
     this.particles.particles.length = 0;

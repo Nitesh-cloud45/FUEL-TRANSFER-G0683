@@ -4,7 +4,13 @@ import { SpaceShip } from "./spaceship.js";
 
 export class FuelShip extends SpaceShip {
   constructor(options) {
-    super({ ...options, role: "fuel", name: options.name ?? "G0683" });
+    super({
+      ...options,
+      role: "fuel",
+      name: options.name ?? "G0683",
+      fuelCapacity: GAME_CONFIG.rescue.sourceFuelCapacity,
+      fuel: GAME_CONFIG.rescue.sourceFuel,
+    });
   }
 
   update(delta, input, bounds, particles) {
