@@ -1,6 +1,7 @@
 export const LEVEL_1 = Object.freeze({
   id: 1,
   name: "Outer Rim Rescue",
+  dockingScale: 1,
   receiver: Object.freeze({ x: 0.79, y: 0.49, angle: Math.PI, scale: 0.9 }),
   player: Object.freeze({ x: 0.15, y: 0.8, angle: 0, scale: 1 }),
   obstacles: Object.freeze([
