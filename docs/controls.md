@@ -9,10 +9,16 @@ Controls are active after selecting **Begin rescue**. The first mission starts w
 | A / Arrow Left | Rotate left |
 | D / Arrow Right | Rotate right |
 | Space | Emergency brake |
-| E | Request a fuel-line connection; request safe disconnection after delivery |
+| E | Connect when ready, or safely disconnect while connected |
+| Hold F | Transfer fuel through the connected line |
+| Release F | Pause fuel transfer; delivered fuel remains transferred |
 | P / Escape | Pause or resume |
 | R | Reset the current flight position and velocity |
 
-Connection requires connector distance under 19 m, heading error under 12 degrees, and relative speed under 23 m/s. A connected line releases if the ships drift beyond the safety envelope. Keep the vessels steady until the receiver reaches 72% fuel; the line then disconnects and the mission is scored. E before delivery reports that the transfer is incomplete.
+G0683 starts with a 100-unit supply tank; thrust and reverse burn fuel. ATLAS-04 starts at 12/100 units and needs 60 units to reach the 72-unit rescue goal. Fuel bars show both percentages and unit counts.
 
-Static asteroids and debris physically block the ship and deflect it on impact. Hard collisions damage the G0683 hull; ordinary contact does not immediately end the mission. Movement uses acceleration, momentum, gradual drag, a capped turn rate, and screen-edge constraints. The emergency brake rapidly damps linear velocity without changing the ship's heading.
+Connection requires connector distance under 19 m, heading error under 12 degrees, and relative speed under 23 m/s. The ships never snap together: steer the connector into the marked port. The HUD reports range, alignment, relative speed, and stability. A stressed line pauses fuel flow; excessive separation, misalignment, or speed breaks it.
+
+Hold F only while connected and stable to transfer at the configured rate. Releasing F pauses delivery. E safely disconnects a partial transfer when the line is stable; progress is retained if you reconnect. Delivery of 60 units triggers safe release and mission scoring.
+
+Static asteroids and debris physically block the ships. Dangerous impacts damage hulls, and collisions between the spacecraft impart momentum. The stranded receiver can drift after an impact; its movement is included in relative-speed and stability checks. Movement uses acceleration, momentum, gradual drag, a capped turn rate, and screen-edge constraints. The emergency brake rapidly damps linear velocity without changing heading.

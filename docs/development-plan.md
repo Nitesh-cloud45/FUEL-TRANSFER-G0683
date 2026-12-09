@@ -1,6 +1,6 @@
 # FUEL TRANSFER G0683 — 20-PHASE ROADMAP
 
-The campaign is planned as five playable rescue levels delivered in five development batches. The Level 1 rescue loop below is a gameplay correction to the original generic flight prototype; completing it does not start Batch 2.
+The campaign is planned as five playable rescue levels delivered in five development batches. Batch 1 established the Canvas foundation and playable Level 1 rescue; Batch 2 completes the core fuel, docking, transfer, stability, and collision systems for that scenario.
 
 ## Batch 1 — playable foundation (phases 1–4)
 
@@ -9,19 +9,19 @@ The campaign is planned as five playable rescue levels delivered in five develop
 3. Original refuelling and receiver ship designs.
 4. Time-based player movement, momentum, braking, and bounds.
 
-## Batch 2 — level 2 expansion (phases 5–8)
+## Batch 2 — core rescue mechanics (phases 5–8) — complete
 
-5. Level 2 moving asteroid and dynamic debris patterns.
-6. Additional receiver configurations and multi-ship rescue objectives.
-7. More difficult docking routes and level-specific hazard layouts.
-8. Campaign progression from the Level 1 rescue into Level 2.
+5. Capacity-aware source/receiver fuel management and propulsion consumption.
+6. Measured docking readiness, connection state, hose, and safe disconnect.
+7. Hold-to-transfer fuel accounting, progress, pause, and capacity limits.
+8. Stability stress, transfer gating/recovery, receiver drift, and ship/obstacle collisions.
 
-## Batch 3 — campaign expansion (phases 9–12)
+## Batch 3 — Level 2 expansion (phases 9–12) — not started
 
-9. Level 3 route and rescue objective.
-10. Level 4 route and rescue objective.
-11. Level selection and progression across five rescue routes.
-12. Campaign tuning and expanded collision/docking edge-case coverage.
+9. Level 2 route with moving asteroids and dynamic debris.
+10. Additional receiver configurations and multi-ship rescue objectives.
+11. More difficult docking routes and level-specific hazard layouts.
+12. Campaign progression from the Level 1 rescue into Level 2.
 
 ## Batch 4 — final campaign content and presentation (phases 13–16)
 
@@ -37,6 +37,6 @@ The campaign is planned as five playable rescue levels delivered in five develop
 19. Final UI, graphics, and compatibility pass.
 20. Release validation and documentation.
 
-### Corrective Level 1 milestone
+### Level 1 rescue milestone
 
-Level 1 is playable with a stranded receiver, critically low fuel, manual port alignment, a safe speed envelope, a visible connector and fuel flow, a 72% receiver-fuel goal, static physical obstacles, collision damage, safe line release, and rescue scoring. This correction completes the core rescue sequence needed to make the original game concept playable. Level 2+ dynamic hazards and the remaining campaign systems are not implemented and Batch 2 has not started.
+Level 1 is playable with a stranded receiver, critically low fuel, manual port alignment, a safe speed envelope, visible connection and fuel flow, a 72% receiver-fuel goal, static physical obstacles, collision damage, stability recovery, safe line release, and rescue scoring. Batch 2 is complete. Level 2+ dynamic hazards and campaign systems remain future work; Batch 3 has not started.

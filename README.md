@@ -1,6 +1,6 @@
 # FUEL TRANSFER G0683
 
-A modular HTML5 Canvas orbital rescue game. Pilot the G0683 refuelling ship through static asteroid and debris fields, match the stranded ATLAS-04 receiver's fuel port, connect the line, and keep the rendezvous stable while fuel transfers.
+A modular HTML5 Canvas orbital rescue game. Pilot G0683 through static asteroid and debris fields, match stranded ATLAS-04's fuel port, connect the line, and manage supply fuel while holding position for a stable transfer.
 
 ## Run locally
 
@@ -21,4 +21,6 @@ Open `http://localhost:8080` in a modern browser. No package installation or ext
 - `ui/` and `css/` — DOM interface and presentation
 - `docs/` — controls and development notes
 
-See [docs/controls.md](./docs/controls.md) for the pilot controls and docking procedure. Level 1 is playable; the existing five-level / twenty-phase roadmap remains in [docs/development-plan.md](./docs/development-plan.md).
+Hold **F** to transfer fuel after connecting; releasing it pauses the transfer. G0683 starts with 100 fuel units, ATLAS-04 starts at 12/100, and the rescue requires 60 delivered units. Propulsion also consumes supply fuel.
+
+See [docs/controls.md](./docs/controls.md) for the pilot controls and docking procedure. Batch 2's fuel, docking, transfer, stability, and collision systems are integrated into the playable Level 1 rescue. The five-level / twenty-phase roadmap remains in [docs/development-plan.md](./docs/development-plan.md); later campaign levels are not implemented.
