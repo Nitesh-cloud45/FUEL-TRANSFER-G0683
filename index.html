@@ -62,7 +62,7 @@
           <div class="hud-center-mark" aria-hidden="true"><span></span></div>
           <div class="rescue-readouts">
             <section class="fuel-card fuel-card--player" aria-label="Refuelling ship fuel">
-              <span class="hud-label">G0683 · SUPPLY</span>
+              <span class="hud-label"><i id="source-warning-pip" class="warning-pip" hidden></i>G0683 · <span id="source-fuel-label">SUPPLY</span></span>
               <strong><span id="source-fuel-value">100</span><small>%</small></strong>
               <span id="source-fuel-amount" class="fuel-quantity">100 / 100 u</span>
               <div class="fuel-track fuel-track--high" role="meter" aria-label="G0683 fuel" aria-valuemin="0" aria-valuemax="100">
@@ -87,7 +87,7 @@
               <button id="connect-button" class="connect-button" type="button">CONNECT <kbd>E</kbd></button>
             </section>
             <section class="fuel-card fuel-card--receiver" aria-label="Stranded receiver fuel">
-              <span class="hud-label"><i class="warning-pip"></i> ATLAS-04 · CRITICAL</span>
+              <span class="hud-label"><i id="receiver-warning-pip" class="warning-pip"></i><span id="receiver-fuel-label">ATLAS-04 · CRITICAL</span></span>
               <strong><span id="receiver-fuel-value">12</span><small>%</small></strong>
               <span id="receiver-fuel-amount" class="fuel-quantity">12 / 100 u</span>
               <div class="fuel-track fuel-track--receiver fuel-track--low" role="meter" aria-label="ATLAS-04 fuel" aria-valuemin="0" aria-valuemax="100">

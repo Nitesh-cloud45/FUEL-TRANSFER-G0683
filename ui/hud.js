@@ -10,9 +10,13 @@ export class FlightHud {
     this.sourceFuelValue = root.querySelector("#source-fuel-value");
     this.sourceFuelAmount = root.querySelector("#source-fuel-amount");
     this.sourceFuelBar = root.querySelector("#source-fuel-bar");
+    this.sourceWarningPip = root.querySelector("#source-warning-pip");
+    this.sourceFuelLabel = root.querySelector("#source-fuel-label");
     this.receiverFuelValue = root.querySelector("#receiver-fuel-value");
     this.receiverFuelAmount = root.querySelector("#receiver-fuel-amount");
     this.receiverFuelBar = root.querySelector("#receiver-fuel-bar");
+    this.receiverWarningPip = root.querySelector("#receiver-warning-pip");
+    this.receiverFuelLabel = root.querySelector("#receiver-fuel-label");
     this.hullValue = root.querySelector("#hull-value");
     this.distanceValue = root.querySelector("#dock-distance");
     this.alignmentValue = root.querySelector("#dock-alignment");
@@ -33,8 +37,24 @@ export class FlightHud {
     const speed = Math.min(Math.hypot(player.vx, player.vy), GAME_CONFIG.physics.maxSpeed);
     this.speedValue.textContent = Math.round(speed).toString().padStart(3, "0");
     this.speedBar.style.width = `${(speed / GAME_CONFIG.physics.maxSpeed) * 100}%`;
-    this.updateFuelGauge(player, this.sourceFuelValue, this.sourceFuelAmount, this.sourceFuelBar);
-    this.updateFuelGauge(receiver, this.receiverFuelValue, this.receiverFuelAmount, this.receiverFuelBar);
+    const sourceFuelPercent = this.updateFuelGauge(
+      player,
+      this.sourceFuelValue,
+      this.sourceFuelAmount,
+      this.sourceFuelBar,
+    );
+    const receiverFuelPercent = this.updateFuelGauge(
+      receiver,
+      this.receiverFuelValue,
+      this.receiverFuelAmount,
+      this.receiverFuelBar,
+    );
+    this.sourceWarningPip.hidden = sourceFuelPercent > 20;
+    this.sourceFuelLabel.textContent = sourceFuelPercent <= 20 ? "LOW FUEL" : "SUPPLY";
+    this.receiverWarningPip.hidden = receiverFuelPercent > 20;
+    this.receiverFuelLabel.textContent = receiverFuelPercent <= 20
+      ? "ATLAS-04 · CRITICAL"
+      : receiverFuelPercent <= 50 ? "ATLAS-04 · LOW FUEL" : "ATLAS-04 · READY";
     this.hullValue.textContent = `${Math.ceil(player.hull)}%`;
 
     const metrics = measureRescueAlignment(player, receiver);
@@ -81,7 +101,9 @@ export class FlightHud {
       : disconnecting ? "RELEASING FUEL LINE" : 'CONNECT <kbd>E</kbd>';
     this.objective.textContent = connected
       ? "FUEL LINE SECURE · HOLD STATION"
-      : disconnecting ? "SUPPLY TRANSFERRED" : "RESCUE STRANDED SHIP";
+      : disconnecting
+        ? docking.deliveryComplete ? "SUPPLY TRANSFERRED" : "SAFE RELEASE IN PROGRESS"
+        : "RESCUE STRANDED SHIP";
     this.status.textContent = docking.feedbackTimer > 0
       ? docking.feedback
       : connected
@@ -122,5 +144,6 @@ export class FlightHud {
     bar.parentElement.classList.toggle("fuel-track--low", percentage <= 20);
     bar.parentElement.classList.toggle("fuel-track--medium", percentage > 20 && percentage <= 50);
     bar.parentElement.classList.toggle("fuel-track--high", percentage > 50);
+    return percentage;
   }
 }
