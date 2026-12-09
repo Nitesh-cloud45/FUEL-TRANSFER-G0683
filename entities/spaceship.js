@@ -13,9 +13,10 @@ export class SpaceShip {
     this.enginePower = 0;
   }
 
-  updateAnimation(delta, enginePower = 0) {
+  updateAnimation(delta, enginePower = 0, reversePower = 0) {
     this.time += delta;
     this.enginePower = enginePower;
+    this.reversePower = reversePower;
   }
 
   render(context) {
@@ -43,6 +44,24 @@ export class SpaceShip {
     context.closePath();
     context.fill();
     context.restore();
+
+    if (this.reversePower > 0) {
+      context.save();
+      context.globalCompositeOperation = "lighter";
+      const reverseExhaust = context.createLinearGradient(24, 0, 40, 0);
+      reverseExhaust.addColorStop(0, `rgba(255, 177, 108, ${0.72 * this.reversePower})`);
+      reverseExhaust.addColorStop(0.5, `rgba(255, 112, 111, ${0.28 * this.reversePower})`);
+      reverseExhaust.addColorStop(1, "rgba(255, 112, 111, 0)");
+      context.fillStyle = reverseExhaust;
+      context.beginPath();
+      context.moveTo(23, -3);
+      context.lineTo(39, -1);
+      context.quadraticCurveTo(43, 0, 39, 1);
+      context.lineTo(23, 3);
+      context.closePath();
+      context.fill();
+      context.restore();
+    }
 
     context.shadowBlur = 20;
     context.shadowColor = receiving ? "rgba(255, 168, 117, 0.55)" : "rgba(65, 204, 255, 0.56)";

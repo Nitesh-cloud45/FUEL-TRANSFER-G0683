@@ -14,13 +14,14 @@ export class ParticleSystem {
     const direction = reverse ? 1 : -1;
     const cos = Math.cos(ship.angle);
     const sin = Math.sin(ship.angle);
-    const exhaustX = ship.x - cos * 35 * ship.scale;
-    const exhaustY = ship.y - sin * 35 * ship.scale;
+    const exhaustOffset = reverse ? 31 : -35;
+    const exhaustX = ship.x + cos * exhaustOffset * ship.scale;
+    const exhaustY = ship.y + sin * exhaustOffset * ship.scale;
 
     for (let index = 0; index < count; index += 1) {
       if (this.particles.length >= GAME_CONFIG.effects.particleLimit) this.particles.shift();
       const spread = (Math.random() - 0.5) * 0.65;
-      const angle = ship.angle + Math.PI + spread;
+      const angle = ship.angle + (reverse ? 0 : Math.PI) + spread;
       const speed = 42 + Math.random() * 85;
       this.particles.push({
         x: exhaustX,

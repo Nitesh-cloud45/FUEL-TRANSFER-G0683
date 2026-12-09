@@ -9,9 +9,10 @@ export class FuelShip extends SpaceShip {
 
   update(delta, input, bounds, particles) {
     const movement = updateMovement(this, input, delta, bounds);
-    const power = movement.thrusting ? 1 : movement.reversing ? 0.55 : 0;
-    this.updateAnimation(delta, power);
-    if (power > 0) particles.emitExhaust(this, delta, movement.reversing);
+    this.updateAnimation(delta, movement.thrusting ? 1 : 0, movement.reversing ? 1 : 0);
+    if (movement.thrusting || movement.reversing) {
+      particles.emitExhaust(this, delta, movement.reversing);
+    }
     return Math.hypot(this.vx, this.vy) / GAME_CONFIG.physics.maxSpeed;
   }
 }
