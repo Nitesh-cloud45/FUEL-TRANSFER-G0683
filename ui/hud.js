@@ -1,13 +1,73 @@
+import { GAME_CONFIG } from "../js/config.js";
+import { measureRescueAlignment, measureTransferStability } from "../systems/stability.js";
+
 export class FlightHud {
   constructor(root) {
     this.root = root;
     this.speedValue = root.querySelector("#speed-value");
     this.speedBar = root.querySelector("#speed-bar");
+    this.sourceFuelValue = root.querySelector("#source-fuel-value");
+    this.sourceFuelBar = root.querySelector("#source-fuel-bar");
+    this.receiverFuelValue = root.querySelector("#receiver-fuel-value");
+    this.receiverFuelBar = root.querySelector("#receiver-fuel-bar");
+    this.hullValue = root.querySelector("#hull-value");
+    this.distanceValue = root.querySelector("#dock-distance");
+    this.alignmentValue = root.querySelector("#dock-alignment");
+    this.relativeSpeedValue = root.querySelector("#dock-speed");
+    this.stabilityBar = root.querySelector("#stability-bar");
+    this.status = root.querySelector("#rescue-status");
+    this.objective = root.querySelector("#rescue-objective");
+    this.connectionCard = root.querySelector(".connection-card");
+    this.connectButton = root.querySelector("#connect-button");
   }
 
-  update(ship, maxSpeed) {
-    const speed = Math.min(Math.hypot(ship.vx, ship.vy), maxSpeed);
+  update(game) {
+    const { player, receiver, docking, transfer, time } = game;
+    const speed = Math.min(Math.hypot(player.vx, player.vy), GAME_CONFIG.physics.maxSpeed);
     this.speedValue.textContent = Math.round(speed).toString().padStart(3, "0");
-    this.speedBar.style.width = `${(speed / maxSpeed) * 100}%`;
+    this.speedBar.style.width = `${(speed / GAME_CONFIG.physics.maxSpeed) * 100}%`;
+    this.sourceFuelValue.textContent = Math.ceil(player.fuel).toString();
+    this.sourceFuelBar.style.width = `${player.fuel}%`;
+    this.receiverFuelValue.textContent = Math.ceil(receiver.fuel).toString();
+    this.receiverFuelBar.style.width = `${receiver.fuel}%`;
+    this.hullValue.textContent = `${Math.ceil(player.hull)}%`;
+
+    const metrics = measureRescueAlignment(player, receiver);
+    const alignment = Math.round(metrics.alignment * 57.3);
+    const stability = measureTransferStability(metrics, GAME_CONFIG.rescue);
+    this.distanceValue.textContent = `${Math.round(metrics.distance)} m`;
+    this.alignmentValue.textContent = `${alignment}°`;
+    this.relativeSpeedValue.textContent = `${Math.round(metrics.relativeSpeed)} m/s`;
+    this.stabilityBar.style.width = `${Math.round(stability.overall * 100)}%`;
+    this.distanceValue.classList.toggle("metric-good", metrics.distance <= GAME_CONFIG.rescue.maxDockDistance);
+    this.alignmentValue.classList.toggle("metric-good", alignment <= GAME_CONFIG.rescue.maxDockAngle * 57.3);
+    this.relativeSpeedValue.classList.toggle("metric-good", metrics.relativeSpeed <= GAME_CONFIG.rescue.maxDockSpeed);
+    this.distanceValue.classList.toggle("metric-warning", metrics.distance > GAME_CONFIG.rescue.maxConnectedDistance);
+    this.alignmentValue.classList.toggle("metric-warning", alignment > GAME_CONFIG.rescue.maxDockAngle * 57.3);
+    this.relativeSpeedValue.classList.toggle("metric-warning", metrics.relativeSpeed > GAME_CONFIG.rescue.maxConnectedSpeed);
+
+    const connected = docking.status === "connected";
+    const disconnecting = docking.status === "disconnecting";
+    this.connectionCard.classList.toggle("connection-card--linked", connected || disconnecting);
+    this.connectButton.disabled = disconnecting;
+    this.connectButton.innerHTML = connected
+      ? 'DISCONNECT <kbd>E</kbd>'
+      : disconnecting ? "RELEASING FUEL LINE" : 'CONNECT <kbd>E</kbd>';
+    this.objective.textContent = connected
+      ? "FUEL LINE SECURE · HOLD STATION"
+      : disconnecting ? "SUPPLY TRANSFERRED" : "RESCUE STRANDED SHIP";
+    this.status.textContent = docking.feedbackTimer > 0
+      ? docking.feedback
+      : connected
+        ? `TRANSFER ${Math.floor((transfer.transferred / GAME_CONFIG.rescue.requiredFuel) * 100)}% · keep range, heading and speed steady`
+        : disconnecting
+          ? "Fuel transfer complete · safe release in progress"
+          : "Approach the blue fuel port · press E when aligned";
+    this.root.dataset.distance = metrics.distance.toFixed(2);
+    this.root.dataset.alignment = alignment.toString();
+    this.root.dataset.relativeSpeed = metrics.relativeSpeed.toFixed(2);
+    this.root.dataset.dockingState = docking.status;
+    this.root.dataset.fuelDelivered = transfer.transferred.toFixed(2);
+    this.root.dataset.elapsed = time.toFixed(2);
   }
 }

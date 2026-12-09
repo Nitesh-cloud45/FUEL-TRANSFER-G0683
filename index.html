@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#070d1d">
-    <meta name="description" content="Pilot the G0683 refuelling craft through a colourful deep-space flight test.">
+    <meta name="description" content="Pilot the G0683 refuelling craft on an orbital rescue and fuel-transfer mission.">
     <title>FUEL TRANSFER G0683</title>
     <link rel="stylesheet" href="./style.css">
   </head>
@@ -15,7 +15,7 @@
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
           <span>G0683 <b>FLIGHT SYSTEMS</b></span>
         </a>
-        <div class="topbar-status"><span class="status-dot"></span> DEEP SPACE · SECTOR 07</div>
+        <div class="topbar-status"><span class="status-dot"></span> RESCUE DISTRESS · SECTOR 07</div>
         <button id="pause-button" class="icon-button" type="button" aria-label="Pause game" title="Pause (P)" hidden>
           <span></span><span></span>
         </button>
@@ -29,7 +29,7 @@
           <div class="title-lockup">
             <p class="eyebrow"><span class="eyebrow-line"></span> INTERSTELLAR FLIGHT PROGRAM <span class="eyebrow-line"></span></p>
             <h1 id="game-title">FUEL <span>TRANSFER</span><em>G0683</em></h1>
-            <p class="title-copy">Pilot the refuelling craft. Hold your course.<br>Make every manoeuvre count.</p>
+            <p class="title-copy">A stranded ship is running critically low.<br>Navigate the debris field. Line up. Bring them home.</p>
           </div>
           <div class="start-actions">
             <button id="play-button" class="primary-button" type="button">
@@ -42,6 +42,7 @@
             <div class="control-item"><span class="key-cluster"><kbd>S</kbd><kbd>↓</kbd></span><span>REVERSE</span></div>
             <div class="control-item"><span class="key-cluster"><kbd>A</kbd><kbd>D</kbd></span><span>ROTATE</span></div>
             <div class="control-item"><span class="key-cluster"><kbd>SPACE</kbd></span><span>BRAKE</span></div>
+            <div class="control-item"><span class="key-cluster"><kbd>E</kbd></span><span>CONNECT</span></div>
           </div>
           <span class="screen-index">01 <i></i> 05</span>
         </section>
@@ -53,12 +54,32 @@
             <div class="speed-track"><span id="speed-bar"></span></div>
           </div>
           <div class="hud-card hud-objective">
-            <span class="hud-label"><i class="live-pip"></i> TRAINING FLIGHT</span>
-            <strong>MANUAL NAVIGATION</strong>
-            <span>Rendezvous target in visual range</span>
+            <span class="hud-label"><i class="live-pip"></i> RESCUE IN PROGRESS</span>
+            <strong id="rescue-objective">APPROACH ATLAS-04</strong>
+            <span id="rescue-status" role="status">Navigate through debris · line up with the blue port</span>
           </div>
           <div class="hud-center-mark" aria-hidden="true"><span></span></div>
-          <div class="hud-controls" aria-label="Controls"><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>
+          <div class="rescue-readouts">
+            <section class="fuel-card fuel-card--player" aria-label="Refuelling ship fuel">
+              <span class="hud-label">G0683 · SUPPLY</span>
+              <strong><span id="source-fuel-value">100</span><small>%</small></strong>
+              <div class="fuel-track"><span id="source-fuel-bar"></span></div>
+              <span class="hull-readout">HULL <b id="hull-value">100%</b></span>
+            </section>
+            <section class="connection-card" aria-label="Docking alignment">
+              <div><span>PORT RANGE</span><strong id="dock-distance">--</strong></div>
+              <div><span>ALIGNMENT</span><strong id="dock-alignment">--</strong></div>
+              <div><span>REL. SPEED</span><strong id="dock-speed">--</strong></div>
+              <div class="stability-track"><span id="stability-bar"></span></div>
+              <button id="connect-button" class="connect-button" type="button">CONNECT <kbd>E</kbd></button>
+            </section>
+            <section class="fuel-card fuel-card--receiver" aria-label="Stranded receiver fuel">
+              <span class="hud-label"><i class="warning-pip"></i> ATLAS-04 · CRITICAL</span>
+              <strong><span id="receiver-fuel-value">12</span><small>%</small></strong>
+              <div class="fuel-track fuel-track--receiver"><span id="receiver-fuel-bar"></span></div>
+            </section>
+          </div>
+          <div class="hud-controls" aria-label="Controls"><kbd>E</kbd> CONNECT <span></span><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>
         </aside>
 
         <section id="pause-screen" class="screen screen--modal" aria-labelledby="pause-title" hidden>
@@ -86,7 +107,7 @@
 
       <footer class="bottombar">
         <span><i class="footer-signal"></i> G0683 · NAVIGATION SIMULATOR</span>
-        <span class="footer-center">FLIGHT TEST 001 <b>—</b> OUTER RIM</span>
+        <span class="footer-center">LEVEL 01 <b>—</b> OUTER RIM RESCUE</span>
         <span>BUILD <b>1.0.0</b></span>
       </footer>
     </main>

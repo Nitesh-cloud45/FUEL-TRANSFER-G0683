@@ -1,11 +1,18 @@
 import { GameLoop } from "../core/gameLoop.js";
 import { InputController } from "../core/input.js";
 import { GameState } from "../core/gameState.js";
+import { resolveObstacleCollisions } from "../core/collision.js";
+import { Obstacle } from "../entities/obstacle.js";
 import { ReceivingShip } from "../entities/receivingShip.js";
 import { FuelShip } from "../entities/fuelShip.js";
+import { LEVEL_1 } from "../levels/level1.js";
 import { GAME_CONFIG } from "./config.js";
+import { DockingSystem } from "../systems/docking.js";
+import { FuelTransferSystem } from "../systems/fuelTransfer.js";
 import { ParticleSystem } from "../systems/particles.js";
+import { calculateRescueScore } from "../systems/scoring.js";
 import { SpaceEnvironment } from "../systems/spaceEnvironment.js";
+import { measureRescueAlignment } from "../systems/stability.js";
 
 export class Game {
   constructor(canvas, context, onError) {
@@ -17,10 +24,18 @@ export class Game {
     this.input = new InputController();
     this.environment = new SpaceEnvironment();
     this.particles = new ParticleSystem();
+    this.level = LEVEL_1;
+    this.docking = new DockingSystem();
+    this.transfer = new FuelTransferSystem();
+    this.obstacles = [];
+    this.time = 0;
+    this.collisions = 0;
+    this.bestStability = 0;
+    this.score = 0;
     this.width = 0;
     this.height = 0;
-    this.player = new FuelShip({ x: 0, y: 0, scale: 1 });
-    this.receiver = new ReceivingShip({ x: 0, y: 0, angle: Math.PI, scale: 0.88 });
+    this.player = new FuelShip({ x: 0, y: 0, scale: this.level.player.scale });
+    this.receiver = new ReceivingShip({ x: 0, y: 0, angle: this.level.receiver.angle, scale: this.level.receiver.scale });
     this.loop = new GameLoop({
       update: (delta) => this.update(delta),
       render: () => this.render(),
@@ -48,20 +63,39 @@ export class Game {
   }
 
   resetFlight() {
-    this.player.x = this.width * 0.56;
-    this.player.y = this.height * 0.68;
+    this.player.x = this.width * this.level.player.x;
+    this.player.y = this.height * this.level.player.y;
     this.player.vx = 0;
     this.player.vy = 0;
-    this.player.angle = 0;
+    this.player.angle = this.level.player.angle;
     this.player.angularVelocity = 0;
     this.player.enginePower = 0;
-    this.receiver.x = this.width * 0.75;
-    this.receiver.y = this.height * 0.48;
+    this.player.reversePower = 0;
+    this.player.fuel = GAME_CONFIG.rescue.sourceFuel;
+    this.player.hull = GAME_CONFIG.rescue.hull;
+    this.player.collisionCooldown = 0;
+    this.receiver.x = this.width * this.level.receiver.x;
+    this.receiver.y = this.height * this.level.receiver.y;
     this.receiver.vx = 0;
     this.receiver.vy = 0;
-    this.receiver.angle = Math.PI;
+    this.receiver.angle = this.level.receiver.angle;
+    this.receiver.fuel = GAME_CONFIG.rescue.receiverFuel;
+    this.receiver.hull = GAME_CONFIG.rescue.hull;
     this.particles.particles.length = 0;
     this.particles.emissionCarry = 0;
+    this.docking.reset();
+    this.transfer.reset();
+    this.time = 0;
+    this.collisions = 0;
+    this.bestStability = 0;
+    this.score = 0;
+    const scale = Math.min(this.width, this.height) / 520;
+    this.obstacles = this.level.obstacles.map((obstacle) => new Obstacle({
+      ...obstacle,
+      x: obstacle.x * this.width,
+      y: obstacle.y * this.height,
+      radius: obstacle.radius * scale,
+    }));
   }
 
   beginFlight() {
@@ -88,6 +122,17 @@ export class Game {
     this.state.set(GAME_CONFIG.states.MENU);
   }
 
+  interact() {
+    if (this.state.current !== GAME_CONFIG.states.PLAYING) return;
+    if (this.docking.status === "connected") {
+      const result = this.docking.requestDisconnect(this.transfer.completed);
+      this.docking.showFeedback(result.message);
+      return;
+    }
+    if (this.docking.status === "disconnecting") return;
+    this.docking.attemptConnection(this.player, this.receiver);
+  }
+
   update(delta) {
     if (this.width <= 0 || this.height <= 0) return;
     const current = this.state.current;
@@ -97,6 +142,37 @@ export class Game {
       } else {
         if (this.input.consumePressed("KeyR")) this.resetFlight();
         this.player.update(delta, this.input, { width: this.width, height: this.height }, this.particles);
+        this.time += delta;
+        const contacts = resolveObstacleCollisions(
+          this.player,
+          this.obstacles,
+          GAME_CONFIG.physics.shipRadius * Math.min(this.width, this.height) / 520,
+        );
+        for (const contact of contacts) {
+          if (contact.impactSpeed < 82 || this.player.collisionCooldown > 0) continue;
+          const damage = Math.min(42, Math.round((contact.impactSpeed - 65) * 0.22));
+          this.player.hull = Math.max(0, this.player.hull - damage);
+          this.player.collisionCooldown = 1;
+          this.collisions += 1;
+          this.docking.showFeedback(`Hard impact · hull ${Math.ceil(this.player.hull)}% · debris blocks, not destroys`);
+          if (this.player.hull <= 0) this.state.set(GAME_CONFIG.states.GAME_OVER);
+        }
+
+        if (this.input.consumePressed("KeyE")) this.interact();
+        const dockingUpdate = this.docking.update(delta, this.player, this.receiver);
+        if (dockingUpdate?.stability) {
+          this.bestStability = Math.max(this.bestStability, dockingUpdate.stability.overall);
+        }
+        this.transfer.update(delta, this.player, this.receiver, this.docking);
+        if (dockingUpdate?.completed && this.state.current === GAME_CONFIG.states.PLAYING) {
+          this.score = calculateRescueScore({
+            elapsed: this.time,
+            hull: this.player.hull,
+            collisions: this.collisions,
+            stability: this.bestStability,
+          });
+          this.state.set(GAME_CONFIG.states.VICTORY);
+        }
       }
     } else {
       this.player.updateAnimation(delta);
@@ -109,7 +185,7 @@ export class Game {
     this.receiver.update(delta);
     this.environment.update(delta);
     this.particles.update(delta);
-    this.onUpdate();
+    this.onUpdate(this);
   }
 
   render() {
@@ -117,22 +193,62 @@ export class Game {
     const parallaxX = (this.player.x / this.width - 0.5) * 18;
     const parallaxY = (this.player.y / this.height - 0.5) * 18;
     this.environment.render(this.context, this.width, this.height, parallaxX, parallaxY);
+    for (const obstacle of this.obstacles) {
+      obstacle.render(this.context, obstacle.x, obstacle.y, 1);
+    }
+    this.renderFuelLine();
     this.drawTargetLabel();
     this.particles.render(this.context);
+    const alignment = measureRescueAlignment(this.player, this.receiver);
+    this.transfer.render(this.context, alignment.playerConnector, alignment.receiverPort);
     this.receiver.render(this.context);
     this.player.render(this.context);
+  }
+
+  renderFuelLine() {
+    if (this.docking.status !== "connected" && this.docking.status !== "disconnecting") return;
+    const metrics = measureRescueAlignment(this.player, this.receiver);
+    const { playerConnector, receiverPort } = metrics;
+    const dx = receiverPort.x - playerConnector.x;
+    const dy = receiverPort.y - playerConnector.y;
+    const distance = Math.hypot(dx, dy);
+    const sag = Math.min(15, distance * 0.34);
+    const controlX = (playerConnector.x + receiverPort.x) * 0.5 + (distance ? dy / distance * sag : 0);
+    const controlY = (playerConnector.y + receiverPort.y) * 0.5 - (distance ? dx / distance * sag : 0);
+    const context = this.context;
+
+    context.save();
+    context.lineCap = "round";
+    context.strokeStyle = "rgba(4, 10, 25, 0.86)";
+    context.lineWidth = 7;
+    context.beginPath();
+    context.moveTo(playerConnector.x, playerConnector.y);
+    context.quadraticCurveTo(controlX, controlY, receiverPort.x, receiverPort.y);
+    context.stroke();
+    context.strokeStyle = this.docking.status === "connected" ? "#57d9e8" : "#b4c7d7";
+    context.lineWidth = 2.2;
+    context.shadowBlur = this.docking.status === "connected" ? 11 : 4;
+    context.shadowColor = "#6ef6ff";
+    context.beginPath();
+    context.moveTo(playerConnector.x, playerConnector.y);
+    context.quadraticCurveTo(controlX, controlY, receiverPort.x, receiverPort.y);
+    context.stroke();
+    context.restore();
   }
 
   drawTargetLabel() {
     const context = this.context;
     const x = this.receiver.x;
-    const y = this.receiver.y - 36;
+    const y = this.receiver.y - 42;
     context.save();
     context.textAlign = "center";
     context.font = "9px 'DM Mono', Consolas, monospace";
-    context.fillStyle = "rgba(201, 218, 243, 0.68)";
-    context.fillText("ATLAS-04  /  TARGET", x, y);
-    context.strokeStyle = "rgba(132, 204, 235, 0.28)";
+    context.fillStyle = "rgba(255, 180, 143, 0.96)";
+    context.fillText("ATLAS-04 · CRITICAL FUEL", x, y);
+    context.font = "8px 'DM Mono', Consolas, monospace";
+    context.fillStyle = "rgba(191, 212, 239, 0.74)";
+    context.fillText("REFUELLING PORT", x, this.receiver.y + 32);
+    context.strokeStyle = "rgba(132, 204, 235, 0.46)";
     context.lineWidth = 1;
     context.beginPath();
     context.moveTo(x, y + 6);

@@ -11,6 +11,10 @@ export class SpaceShip {
     this.name = name;
     this.time = Math.random() * Math.PI * 2;
     this.enginePower = 0;
+    this.reversePower = 0;
+    this.fuel = role === "receiver" ? 12 : 100;
+    this.hull = role === "receiver" ? 100 : 100;
+    this.collisionCooldown = 0;
   }
 
   updateAnimation(delta, enginePower = 0, reversePower = 0) {
@@ -27,6 +31,23 @@ export class SpaceShip {
     context.translate(this.x, this.y + bob);
     context.rotate(this.angle);
     context.scale(this.scale, this.scale);
+
+    if (receiving) {
+      context.fillStyle = "#b781a4";
+      context.strokeStyle = "rgba(255, 197, 194, 0.72)";
+      context.lineWidth = 1;
+      context.fillRect(-18, -28, 27, 8);
+      context.strokeRect(-18, -28, 27, 8);
+      context.fillRect(-18, 20, 27, 8);
+      context.strokeRect(-18, 20, 27, 8);
+      context.strokeStyle = "rgba(255, 222, 196, 0.62)";
+      context.beginPath();
+      context.moveTo(-12, -20);
+      context.lineTo(-12, -10);
+      context.moveTo(-12, 10);
+      context.lineTo(-12, 20);
+      context.stroke();
+    }
 
     context.save();
     context.globalCompositeOperation = "lighter";
@@ -127,6 +148,30 @@ export class SpaceShip {
 
     context.fillStyle = receiving ? "#ffd2a2" : "#8df2f5";
     context.fillRect(-28, -4, 5, 8);
+
+    if (receiving) {
+      context.save();
+      context.shadowBlur = 12;
+      context.shadowColor = "#79f2ff";
+      context.fillStyle = "#173f5d";
+      context.strokeStyle = "#9effff";
+      context.lineWidth = 1.4;
+      context.beginPath();
+      context.arc(28, 0, 5.3, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
+      context.shadowBlur = 0;
+      context.fillStyle = "#72f1ff";
+      context.beginPath();
+      context.arc(28, 0, 1.8, 0, Math.PI * 2);
+      context.fill();
+      context.strokeStyle = "rgba(255, 217, 132, 0.82)";
+      context.lineWidth = 0.8;
+      context.beginPath();
+      context.arc(28, 0, 8.5, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+    }
     context.restore();
   }
 

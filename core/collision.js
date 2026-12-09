@@ -1,0 +1,29 @@
+export function resolveObstacleCollisions(ship, obstacles, shipRadius) {
+  const contacts = [];
+  for (const obstacle of obstacles) {
+    const dx = ship.x - obstacle.x;
+    const dy = ship.y - obstacle.y;
+    const minimumDistance = shipRadius + obstacle.radius;
+    const distanceSquared = dx * dx + dy * dy;
+    if (distanceSquared >= minimumDistance * minimumDistance) continue;
+
+    const distance = Math.sqrt(distanceSquared) || 0.001;
+    const normalX = dx / distance;
+    const normalY = dy / distance;
+    const impactSpeed = Math.max(0, -(ship.vx * normalX + ship.vy * normalY));
+    ship.x = obstacle.x + normalX * minimumDistance;
+    ship.y = obstacle.y + normalY * minimumDistance;
+
+    if (impactSpeed > 0) {
+      const restitution = obstacle.type === "asteroid" ? 0.42 : 0.28;
+      ship.vx += (1 + restitution) * impactSpeed * normalX;
+      ship.vy += (1 + restitution) * impactSpeed * normalY;
+    }
+    contacts.push({ obstacle, impactSpeed });
+  }
+  return contacts;
+}
+
+export function distanceBetween(first, second) {
+  return Math.hypot(second.x - first.x, second.y - first.y);
+}

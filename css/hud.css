@@ -7,7 +7,7 @@
 .speed-readout span { color: #97a8c4; font: 9px var(--mono); }
 .speed-track { height: 3px; margin-top: 8px; overflow: hidden; border-radius: 5px; background: rgba(130, 157, 202, 0.17); }
 .speed-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #62e2e8, #6794ff); transition: width 100ms linear; }
-.hud-objective { right: 22px; display: grid; gap: 6px; min-width: 225px; }
+.hud-objective { right: 22px; display: grid; gap: 6px; min-width: 248px; max-width: 340px; }
 .hud-objective strong { font: 10px var(--mono); letter-spacing: 0.05em; }
 .hud-objective > span:last-child { color: #899bb8; font-size: 10px; }
 .hud-center-mark { position: absolute; top: 50%; left: 50%; width: 19px; height: 19px; transform: translate(-50%, -50%); border: 1px solid rgba(121, 218, 241, 0.37); border-radius: 50%; }
@@ -19,11 +19,48 @@
 .hud-controls kbd { min-width: 18px; height: 18px; font-size: 8px; }
 .hud-controls > span { width: 1px; height: 12px; margin: 0 4px; background: rgba(149, 171, 209, 0.35); }
 
+.rescue-readouts { position: absolute; right: 22px; bottom: 50px; left: 22px; display: grid; grid-template-columns: minmax(115px, 1fr) minmax(220px, 1.15fr) minmax(130px, 1fr); align-items: end; gap: clamp(8px, 2vw, 22px); }
+.fuel-card, .connection-card { border: 1px solid rgba(133, 164, 220, 0.24); border-radius: 8px; background: rgba(8, 17, 36, 0.87); box-shadow: 0 8px 26px rgba(2, 5, 15, 0.22); backdrop-filter: blur(9px); }
+.fuel-card { min-width: 0; padding: 11px 13px; }
+.fuel-card > strong { display: block; margin-top: 3px; color: #eff8ff; font: 500 21px var(--mono); }
+.fuel-card > strong small { margin-left: 3px; color: #9cacc6; font-size: 10px; }
+.fuel-track, .stability-track { height: 4px; margin-top: 7px; overflow: hidden; border-radius: 4px; background: rgba(130, 157, 202, 0.18); }
+.fuel-track > span, .stability-track > span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5de7dc, #66a8ff); transition: width 150ms linear; }
+.fuel-track--receiver > span { background: linear-gradient(90deg, #ff876f, #ffd178); }
+.warning-pip { width: 6px; height: 6px; border-radius: 50%; background: #ff9a76; box-shadow: 0 0 8px rgba(255, 134, 98, 0.75); }
+.fuel-card--receiver .hud-label { color: #d7a29a; }
+.hull-readout { display: flex; justify-content: space-between; margin-top: 7px; color: #7f91ac; font: 7px var(--mono); letter-spacing: 0.08em; }
+.hull-readout b { color: #b7c8e2; font-weight: 400; }
+.connection-card { padding: 10px 12px; }
+.connection-card > div:not(.stability-track) { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.connection-card > div > span { color: #8598b5; font: 7px var(--mono); letter-spacing: 0.08em; }
+.connection-card > div > strong { color: #dceaff; font: 9px var(--mono); }
+.connection-card > div > strong.metric-good { color: #73ebca; }
+.connection-card > div > strong.metric-warning { color: #ffbd80; }
+.stability-track { margin: 7px 0 9px; }
+.stability-track > span { width: 0; background: linear-gradient(90deg, #ff956e, #f8d36e, #66e4c5); transition: width 120ms linear; }
+.connect-button { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 7px 9px; border: 1px solid rgba(111, 222, 243, 0.5); border-radius: 5px; color: #c9faff; background: rgba(36, 106, 133, 0.22); font: 8px var(--mono); letter-spacing: 0.08em; cursor: pointer; pointer-events: auto; }
+.connect-button:hover { border-color: #79ecf3; background: rgba(36, 132, 154, 0.34); }
+.connect-button:disabled { color: #a4b4c6; border-color: rgba(133, 164, 220, 0.18); background: rgba(41, 54, 74, 0.34); cursor: default; }
+.connect-button kbd { min-width: 18px; height: 17px; font-size: 8px; }
+.connection-card.connection-card--linked { border-color: rgba(102, 235, 202, 0.62); box-shadow: 0 0 24px rgba(54, 211, 191, 0.1); }
+.connection-card.connection-card--error { border-color: rgba(255, 145, 128, 0.64); animation: connection-warn 280ms ease-in-out 2; }
+@keyframes connection-warn { 50% { transform: translateX(3px); } }
+
 @media (max-width: 600px) {
   .hud-card { top: 12px; padding: 9px; }
   .hud-speed { left: 10px; width: 112px; }
-  .hud-objective { right: 10px; min-width: 0; max-width: 145px; }
+  .hud-objective { right: 10px; min-width: 0; max-width: 175px; }
   .hud-objective strong { font-size: 8px; }
   .hud-objective > span:last-child { font-size: 8px; }
   .hud-controls { right: 12px; bottom: 12px; }
+  .rescue-readouts { right: 10px; bottom: 48px; left: 10px; grid-template-columns: minmax(0, 1fr) minmax(130px, 1.05fr) minmax(0, 1fr); gap: 5px; }
+  .fuel-card { padding: 8px 7px; }
+  .fuel-card .hud-label { gap: 4px; font-size: 6px; letter-spacing: 0.02em; }
+  .fuel-card > strong { font-size: 17px; }
+  .connection-card { padding: 8px 7px; }
+  .connection-card > div > span { font-size: 6px; }
+  .connection-card > div > strong { font-size: 8px; }
+  .connect-button { font-size: 7px; }
+  .hull-readout { font-size: 6px; }
 }
