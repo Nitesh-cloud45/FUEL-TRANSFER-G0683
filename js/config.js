@@ -38,6 +38,7 @@ export const GAME_CONFIG = Object.freeze({
     maxConnectedDistance: 30,
     maxConnectedAngle: 0.34,
     maxConnectedSpeed: 36,
+    safeDisconnectStability: 0.12,
     hull: 100,
   }),
   effects: Object.freeze({ exhaustRate: 42, particleLimit: 160 }),

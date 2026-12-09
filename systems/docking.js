@@ -1,12 +1,26 @@
 import { GAME_CONFIG } from "../js/config.js";
 import { measureRescueAlignment, measureTransferStability } from "./stability.js";
 
+export function getDockingReadiness(metrics, limits = GAME_CONFIG.rescue) {
+  if (metrics.distance > limits.maxDockDistance) {
+    return { ready: false, message: "TOO FAR" };
+  }
+  if (metrics.alignment > limits.maxDockAngle) {
+    return { ready: false, message: "ALIGN CONNECTOR" };
+  }
+  if (metrics.relativeSpeed > limits.maxDockSpeed) {
+    return { ready: false, message: "REDUCE SPEED" };
+  }
+  return { ready: true, message: "READY TO CONNECT" };
+}
+
 export class DockingSystem {
   constructor() {
     this.status = "disconnected";
     this.feedback = "Approach the marked fuel port";
     this.feedbackTimer = 0;
     this.disconnectTimer = 0;
+    this.deliveryComplete = false;
   }
 
   reset() {
@@ -14,6 +28,7 @@ export class DockingSystem {
     this.feedback = "Approach the marked fuel port";
     this.feedbackTimer = 0;
     this.disconnectTimer = 0;
+    this.deliveryComplete = false;
   }
 
   attemptConnection(player, receiver) {
@@ -23,38 +38,43 @@ export class DockingSystem {
 
     const metrics = measureRescueAlignment(player, receiver);
     const limits = GAME_CONFIG.rescue;
-    if (metrics.distance > limits.maxDockDistance) {
-      return this.fail(`Too far: ${Math.round(metrics.distance)} m · close to the port`);
-    }
-    if (metrics.alignment > limits.maxDockAngle) {
-      return this.fail(`Misaligned: ${Math.round(metrics.alignment * 57.3)}° · face the receiver port`);
-    }
-    if (metrics.relativeSpeed > limits.maxDockSpeed) {
-      return this.fail(`Approach too fast: ${Math.round(metrics.relativeSpeed)} m/s · brake first`);
+    const readiness = getDockingReadiness(metrics, limits);
+    if (!readiness.ready) {
+      return this.fail(readiness.message);
     }
 
     this.status = "connected";
-    this.feedback = "Fuel line connected · transfer stable";
+    this.feedback = "CONNECTION ESTABLISHED";
     this.feedbackTimer = 0;
     return { connected: true, metrics, message: this.feedback };
   }
 
-  requestDisconnect(transferComplete) {
+  requestDisconnect(player, receiver) {
     if (this.status !== "connected") {
       return this.fail("No fuel line is connected");
     }
-    if (!transferComplete) {
-      return this.fail("Transfer is incomplete · keep the ships connected");
+
+    const metrics = measureRescueAlignment(player, receiver);
+    const stability = measureTransferStability(metrics, GAME_CONFIG.rescue);
+    if (stability.overall < GAME_CONFIG.rescue.safeDisconnectStability) {
+      return this.fail("CONNECTION STRESSED · STABILIZE BEFORE DISCONNECT");
     }
-    this.finishTransfer();
-    return { connected: false, disconnecting: true, message: "Required fuel delivered · disconnecting" };
+
+    this.beginDisconnection(false, "SAFE DISCONNECT · TRANSFER PAUSED");
+    return { connected: false, disconnecting: true, message: this.feedback };
   }
 
   finishTransfer() {
     if (this.status !== "connected") return;
+    this.beginDisconnection(true, "FUEL DELIVERED · SAFE RELEASE");
+  }
+
+  beginDisconnection(deliveryComplete, message) {
     this.status = "disconnecting";
-    this.feedback = "Required fuel delivered · disconnecting";
+    this.deliveryComplete = deliveryComplete;
+    this.feedback = message;
     this.disconnectTimer = 0.65;
+    this.feedbackTimer = 0;
   }
 
   update(delta, player, receiver) {
@@ -77,7 +97,9 @@ export class DockingSystem {
       this.disconnectTimer = Math.max(0, this.disconnectTimer - delta);
       if (this.disconnectTimer === 0) {
         this.status = "disconnected";
-        return { completed: true, message: "Receiver rescued · mission complete" };
+        const completed = this.deliveryComplete;
+        this.deliveryComplete = false;
+        return { completed, disconnected: true };
       }
     }
     return null;

@@ -127,7 +127,7 @@ export class Game {
   interact() {
     if (this.state.current !== GAME_CONFIG.states.PLAYING) return;
     if (this.docking.status === "connected") {
-      const result = this.docking.requestDisconnect(this.transfer.completed);
+      const result = this.docking.requestDisconnect(this.player, this.receiver);
       this.docking.showFeedback(result.message);
       return;
     }

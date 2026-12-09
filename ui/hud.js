@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from "../js/config.js";
+import { getDockingReadiness } from "../systems/docking.js";
 import { measureRescueAlignment, measureTransferStability } from "../systems/stability.js";
 
 export class FlightHud {
@@ -35,6 +36,7 @@ export class FlightHud {
     const metrics = measureRescueAlignment(player, receiver);
     const alignment = Math.round(metrics.alignment * 57.3);
     const stability = measureTransferStability(metrics, GAME_CONFIG.rescue);
+    const readiness = getDockingReadiness(metrics, GAME_CONFIG.rescue);
     this.distanceValue.textContent = `${Math.round(metrics.distance)} m`;
     this.alignmentValue.textContent = `${alignment}°`;
     this.relativeSpeedValue.textContent = `${Math.round(metrics.relativeSpeed)} m/s`;
@@ -63,10 +65,10 @@ export class FlightHud {
     this.status.textContent = docking.feedbackTimer > 0
       ? docking.feedback
       : connected
-        ? `TRANSFER ${Math.floor((transfer.transferred / GAME_CONFIG.rescue.requiredFuel) * 100)}% · keep range, heading and speed steady`
+        ? "CONNECTION ESTABLISHED · HOLD POSITION"
         : disconnecting
-          ? "Fuel transfer complete · safe release in progress"
-          : "Approach the blue fuel port · press E when aligned";
+          ? (docking.deliveryComplete ? "Fuel delivery complete · safe release" : "Transfer paused · disconnecting")
+          : readiness.message;
     this.root.dataset.distance = metrics.distance.toFixed(2);
     this.root.dataset.alignment = alignment.toString();
     this.root.dataset.relativeSpeed = metrics.relativeSpeed.toFixed(2);
