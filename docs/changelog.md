@@ -23,4 +23,13 @@
 - Changed fuel flow to require holding F. Release pauses delivery; the HUD reports delivery progress and connection stability, and unstable links pause the transfer.
 - Bounded transfer by remaining supply, receiver capacity, and the configured delivery goal; connected hose lighting and animated fuel particles reflect active flow.
 - Added receiver drift following impact, ship-to-ship collision response, receiver/obstacle collision handling, and hull-based rescue failure feedback.
-- Verified the full Level 1 rescue in Chrome, including partial disconnect/reconnect, actual fuel accounting, and scored mission completion. Batch 3 has not started.
+- Verified the full Level 1 rescue in Chrome, including partial disconnect/reconnect, actual fuel accounting, and scored mission completion.
+
+## Batch 3 — Phases 9–12
+
+- Added the campaign launch deck, five-mission level selection, saved unlocks/high scores, and next-level progression.
+- Added an action-driven tutorial that tracks rotation, thrust/braking, docking readiness, connection, and actual fuel delivery.
+- Added persistent turn-sensitivity and reduced-background-motion settings with guarded local storage access.
+- Added the Level 2 twin-receiver rescue and smoothly moving asteroid/debris hazards.
+- Added progressive docking port scales from 100% to 30% and destructible obstacles for Levels 3–4; four separate Q-key fuel-jet impacts clear each target.
+- Documented campaign navigation, persistence, tutorial/settings, and fuel-jet controls. Batch 4 has not started.

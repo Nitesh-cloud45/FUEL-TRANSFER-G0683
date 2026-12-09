@@ -18,6 +18,7 @@
 .hud-controls { position: absolute; right: 22px; bottom: 20px; display: flex; align-items: center; gap: 8px; color: #91a1bb; font: 8px var(--mono); letter-spacing: 0.1em; }
 .hud-controls kbd { min-width: 18px; height: 18px; font-size: 8px; }
 .hud-controls > span { width: 1px; height: 12px; margin: 0 4px; background: rgba(149, 171, 209, 0.35); }
+.hud-controls #fuel-jet-control { display: inline-flex; width: auto; height: auto; align-items: center; gap: 5px; margin: 0; background: none; }
 
 .rescue-readouts { position: absolute; right: 22px; bottom: 50px; left: 22px; display: grid; grid-template-columns: minmax(115px, 1fr) minmax(220px, 1.15fr) minmax(130px, 1fr); align-items: end; gap: clamp(8px, 2vw, 22px); }
 .fuel-card, .connection-card { border: 1px solid rgba(133, 164, 220, 0.24); border-radius: 8px; background: rgba(8, 17, 36, 0.87); box-shadow: 0 8px 26px rgba(2, 5, 15, 0.22); backdrop-filter: blur(9px); }

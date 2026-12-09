@@ -30,10 +30,12 @@ export class FlightHud {
     this.objective = root.querySelector("#rescue-objective");
     this.connectionCard = root.querySelector(".connection-card");
     this.connectButton = root.querySelector("#connect-button");
+    this.fuelJetControl = root.querySelector("#fuel-jet-control");
   }
 
   update(game) {
     const { player, receiver, docking, transfer, time } = game;
+    const limits = game.rescueConfig ?? GAME_CONFIG.rescue;
     const speed = Math.min(Math.hypot(player.vx, player.vy), GAME_CONFIG.physics.maxSpeed);
     this.speedValue.textContent = Math.round(speed).toString().padStart(3, "0");
     this.speedBar.style.width = `${(speed / GAME_CONFIG.physics.maxSpeed) * 100}%`;
@@ -53,14 +55,14 @@ export class FlightHud {
     this.sourceFuelLabel.textContent = sourceFuelPercent <= 20 ? "LOW FUEL" : "SUPPLY";
     this.receiverWarningPip.hidden = receiverFuelPercent > 20;
     this.receiverFuelLabel.textContent = receiverFuelPercent <= 20
-      ? "ATLAS-04 · CRITICAL"
-      : receiverFuelPercent <= 50 ? "ATLAS-04 · LOW FUEL" : "ATLAS-04 · READY";
+      ? `${receiver.name} · CRITICAL`
+      : receiverFuelPercent <= 50 ? `${receiver.name} · LOW FUEL` : `${receiver.name} · READY`;
     this.hullValue.textContent = `${Math.ceil(player.hull)}%`;
 
     const metrics = measureRescueAlignment(player, receiver);
     const alignment = Math.round(metrics.alignment * 57.3);
-    const stability = measureTransferStability(metrics, GAME_CONFIG.rescue);
-    const readiness = getDockingReadiness(metrics, GAME_CONFIG.rescue);
+    const stability = measureTransferStability(metrics, limits);
+    const readiness = getDockingReadiness(metrics, limits);
     this.distanceValue.textContent = `${Math.round(metrics.distance)} m`;
     this.alignmentValue.textContent = `${alignment}°`;
     this.relativeSpeedValue.textContent = `${Math.round(metrics.relativeSpeed)} m/s`;
@@ -70,23 +72,23 @@ export class FlightHud {
     this.stabilityBar.parentElement.setAttribute("aria-valuenow", stabilityPercent.toString());
     this.connectionCard.classList.toggle(
       "connection-card--stress",
-      docking.status === "connected" && stability.overall < GAME_CONFIG.rescue.minTransferStability + 0.12,
+      docking.status === "connected" && stability.overall < limits.minTransferStability + 0.12,
     );
     const transferPercent = Math.min(100, Math.round(
-      (transfer.transferred / GAME_CONFIG.rescue.requiredFuel) * 100,
+      (transfer.transferred / limits.requiredFuel) * 100,
     ));
     this.transferProgressBar.style.width = `${transferPercent}%`;
     this.transferProgressBar.parentElement.setAttribute("aria-valuenow", transferPercent.toString());
     this.transferProgressValue.textContent = `${transferPercent}% · ${transfer.transferred.toFixed(1)} u`;
     this.fuelRequired.textContent = transfer.completed
       ? "DELIVERY COMPLETE"
-      : `${Math.max(0, GAME_CONFIG.rescue.requiredFuel - transfer.transferred).toFixed(1)} u TO GOAL`;
-    this.distanceValue.classList.toggle("metric-good", metrics.distance <= GAME_CONFIG.rescue.maxDockDistance);
-    this.alignmentValue.classList.toggle("metric-good", alignment <= GAME_CONFIG.rescue.maxDockAngle * 57.3);
-    this.relativeSpeedValue.classList.toggle("metric-good", metrics.relativeSpeed <= GAME_CONFIG.rescue.maxDockSpeed);
-    this.distanceValue.classList.toggle("metric-warning", metrics.distance > GAME_CONFIG.rescue.maxConnectedDistance);
-    this.alignmentValue.classList.toggle("metric-warning", alignment > GAME_CONFIG.rescue.maxDockAngle * 57.3);
-    this.relativeSpeedValue.classList.toggle("metric-warning", metrics.relativeSpeed > GAME_CONFIG.rescue.maxConnectedSpeed);
+      : `${Math.max(0, limits.requiredFuel - transfer.transferred).toFixed(1)} u TO GOAL`;
+    this.distanceValue.classList.toggle("metric-good", metrics.distance <= limits.maxDockDistance);
+    this.alignmentValue.classList.toggle("metric-good", alignment <= limits.maxDockAngle * 57.3);
+    this.relativeSpeedValue.classList.toggle("metric-good", metrics.relativeSpeed <= limits.maxDockSpeed);
+    this.distanceValue.classList.toggle("metric-warning", metrics.distance > limits.maxConnectedDistance);
+    this.alignmentValue.classList.toggle("metric-warning", alignment > limits.maxDockAngle * 57.3);
+    this.relativeSpeedValue.classList.toggle("metric-warning", metrics.relativeSpeed > limits.maxConnectedSpeed);
 
     const connected = docking.status === "connected";
     const disconnecting = docking.status === "disconnecting";
@@ -99,8 +101,11 @@ export class FlightHud {
     this.connectButton.innerHTML = connected
       ? 'DISCONNECT <kbd>E</kbd>'
       : disconnecting ? "RELEASING FUEL LINE" : 'CONNECT <kbd>E</kbd>';
+    const receiverProgress = game.receivers.length > 1
+      ? ` · ${game.receiverIndex + 1}/${game.receivers.length}`
+      : "";
     this.objective.textContent = connected
-      ? "FUEL LINE SECURE · HOLD STATION"
+      ? `FUEL LINE SECURE · HOLD STATION${receiverProgress}`
       : disconnecting
         ? docking.deliveryComplete ? "SUPPLY TRANSFERRED" : "SAFE RELEASE IN PROGRESS"
         : "RESCUE STRANDED SHIP";
@@ -131,6 +136,15 @@ export class FlightHud {
     this.root.dataset.receiverX = receiver.x.toFixed(1);
     this.root.dataset.receiverY = receiver.y.toFixed(1);
     this.root.dataset.collisions = game.collisions.toString();
+    this.root.dataset.level = game.level.id.toString();
+    this.root.dataset.receiverCount = game.receivers.length.toString();
+    this.root.dataset.movingHazards = game.obstacles.filter((obstacle) => obstacle.motion && !obstacle.destroyed).length.toString();
+    this.root.dataset.destructibleObstacles = game.obstacles.filter((obstacle) => obstacle.destructible && !obstacle.destroyed).length.toString();
+    this.root.dataset.dockingScale = (game.level.dockingScale ?? 1).toString();
+    this.root.dataset.completedReceivers = game.completedReceivers.toString();
+    if (this.fuelJetControl) {
+      this.fuelJetControl.hidden = !game.obstacles.some((obstacle) => obstacle.destructible && !obstacle.destroyed);
+    }
   }
 
   updateFuelGauge(ship, value, amount, bar) {

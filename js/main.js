@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "./config.js";
 import { Game } from "./game.js";
 import { FlightHud } from "../ui/hud.js";
 import { MainMenu } from "../ui/mainMenu.js";
+import { TutorialGuide } from "../ui/tutorialGuide.js";
 
 function showError(error) {
   console.error(error);
@@ -21,11 +22,13 @@ function initialize() {
   const hud = new FlightHud(document.querySelector("#flight-hud"));
   const game = new Game(canvas, context, showError);
   const menu = new MainMenu(game, hud);
+  const tutorial = new TutorialGuide(document.querySelector("#tutorial-guide"), game);
   document.querySelector("#connect-button").addEventListener("click", () => game.interact());
   game.onUpdate = (activeGame) => {
     if (game.state.current === GAME_CONFIG.states.PLAYING) {
       hud.update(activeGame);
     }
+    tutorial.update();
   };
   game.state.set(GAME_CONFIG.states.MENU);
   game.start();
@@ -43,6 +46,7 @@ function initialize() {
 
   window.addEventListener("pagehide", () => {
     menu.destroy();
+    tutorial.destroy();
     game.destroy();
   }, { once: true });
 }

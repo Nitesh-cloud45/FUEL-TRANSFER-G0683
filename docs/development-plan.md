@@ -1,6 +1,6 @@
 # FUEL TRANSFER G0683 — 20-PHASE ROADMAP
 
-The campaign is planned as five playable rescue levels delivered in five development batches. Batch 1 established the Canvas foundation and playable Level 1 rescue; Batch 2 completes the core fuel, docking, transfer, stability, and collision systems for that scenario.
+The campaign is planned as five playable rescue levels delivered in five development batches. Batch 1 established the Canvas foundation and playable Level 1 rescue; Batch 2 completed the core fuel, docking, transfer, stability, and collision systems. Batch 3 adds campaign navigation, progression, tutorial/settings, multi-target missions, moving hazards, and destructible debris.
 
 ## Batch 1 — playable foundation (phases 1–4)
 
@@ -16,12 +16,12 @@ The campaign is planned as five playable rescue levels delivered in five develop
 7. Hold-to-transfer fuel accounting, progress, pause, and capacity limits.
 8. Stability stress, transfer gating/recovery, receiver drift, and ship/obstacle collisions.
 
-## Batch 3 — Level 2 expansion (phases 9–12) — not started
+## Batch 3 — campaign and rescue expansion (phases 9–12) — complete
 
-9. Level 2 route with moving asteroids and dynamic debris.
-10. Additional receiver configurations and multi-ship rescue objectives.
-11. More difficult docking routes and level-specific hazard layouts.
-12. Campaign progression from the Level 1 rescue into Level 2.
+9. Campaign launch deck, five-level selection, completion records, and persistent unlocking.
+10. Action-based rescue tutorial and persistent turn-sensitivity/reduced-motion settings.
+11. Five configured rescue routes, including Level 2's twin receivers and moving hazards.
+12. Progressively smaller docking ports, plus four-hit destructible obstacles in Levels 3–4.
 
 ## Batch 4 — final campaign content and presentation (phases 13–16)
 
@@ -37,6 +37,6 @@ The campaign is planned as five playable rescue levels delivered in five develop
 19. Final UI, graphics, and compatibility pass.
 20. Release validation and documentation.
 
-### Level 1 rescue milestone
+### Campaign milestone
 
-Level 1 is playable with a stranded receiver, critically low fuel, manual port alignment, a safe speed envelope, visible connection and fuel flow, a 72% receiver-fuel goal, static physical obstacles, collision damage, stability recovery, safe line release, and rescue scoring. Batch 2 is complete. Level 2+ dynamic hazards and campaign systems remain future work; Batch 3 has not started.
+All five campaign configurations are selectable as they unlock. The first rescue unlocks Level 2, which requires transferring fuel to two receivers while navigating moving obstacles. Levels 3–4 add destructible debris cleared by four separate Q-key fuel-jet impacts. Docking port sizes scale from 100% in Level 1 to 30% in Level 5. Campaign completion and settings persist locally.

@@ -33,9 +33,14 @@
           </div>
           <div class="start-actions">
             <button id="play-button" class="primary-button" type="button">
-              <span>Begin rescue</span><span class="button-arrow" aria-hidden="true">↗</span>
+              <span>Continue campaign</span><span class="button-arrow" aria-hidden="true">↗</span>
             </button>
             <p class="start-note"><span class="live-pip"></span> FLIGHT DECK READY</p>
+            <div class="menu-actions">
+              <button id="levels-button" class="text-button" type="button">Choose a level</button>
+              <button id="tutorial-button" class="text-button" type="button">Guided tutorial</button>
+              <button id="settings-button" class="text-button" type="button">Settings</button>
+            </div>
           </div>
           <div class="menu-controls" aria-label="Flight controls">
             <div class="control-item"><span class="key-cluster"><kbd>W</kbd><kbd>↑</kbd></span><span>THRUST</span></div>
@@ -46,6 +51,44 @@
             <div class="control-item"><span class="key-cluster"><kbd>F</kbd></span><span>TRANSFER</span></div>
           </div>
           <span class="screen-index">01 <i></i> 05</span>
+        </section>
+
+        <section id="level-select-screen" class="screen screen--menu-view" aria-labelledby="level-select-title" hidden>
+          <div class="menu-view-card menu-view-card--wide">
+            <p class="eyebrow"><span class="eyebrow-line"></span> RESCUE CAMPAIGN <span class="eyebrow-line"></span></p>
+            <h2 id="level-select-title">SELECT <span>MISSION</span></h2>
+            <p class="menu-view-copy">Complete a rescue to unlock the next flight corridor. Replay any cleared mission at any time.</p>
+            <div id="level-grid" class="level-grid" aria-label="Campaign levels"></div>
+            <button class="text-button menu-back-button" data-menu-view="home" type="button">← Launch deck</button>
+          </div>
+        </section>
+
+        <section id="tutorial-screen" class="screen screen--menu-view" aria-labelledby="tutorial-title" hidden>
+          <div class="menu-view-card">
+            <p class="eyebrow"><span class="eyebrow-line"></span> FLIGHT SCHOOL <span class="eyebrow-line"></span></p>
+            <h2 id="tutorial-title">GUIDED <span>RESCUE</span></h2>
+            <p class="menu-view-copy">Practice turning, thrust and braking, then approach the marked port, connect and complete a real fuel delivery. The coach follows your actions in flight.</p>
+            <div class="tutorial-keys"><kbd>A</kbd><kbd>D</kbd> ROTATE <kbd>W</kbd> THRUST <kbd>SPACE</kbd> BRAKE <kbd>E</kbd> CONNECT <kbd>F</kbd> TRANSFER</div>
+            <button id="tutorial-start-button" class="primary-button" type="button"><span>Start guided flight</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+            <button class="text-button menu-back-button" data-menu-view="home" type="button">← Launch deck</button>
+          </div>
+        </section>
+
+        <section id="settings-screen" class="screen screen--menu-view" aria-labelledby="settings-title" hidden>
+          <div class="menu-view-card">
+            <p class="eyebrow"><span class="eyebrow-line"></span> FLIGHT COMPUTER <span class="eyebrow-line"></span></p>
+            <h2 id="settings-title">FLIGHT <span>SETTINGS</span></h2>
+            <label class="setting-row" for="sensitivity-setting">
+              <span>Turn sensitivity <output id="sensitivity-value" for="sensitivity-setting">100%</output></span>
+              <input id="sensitivity-setting" type="range" min="50" max="150" step="5" value="100">
+            </label>
+            <label class="setting-row setting-row--toggle" for="reduced-motion-setting">
+              <span>Reduce background motion</span>
+              <input id="reduced-motion-setting" type="checkbox">
+            </label>
+            <p id="settings-saved" class="settings-saved" role="status">Settings save automatically on this device.</p>
+            <button class="text-button menu-back-button" data-menu-view="home" type="button">← Launch deck</button>
+          </div>
         </section>
 
         <aside id="flight-hud" class="flight-hud" aria-live="polite" hidden>
@@ -96,7 +139,14 @@
               <span id="fuel-required" class="fuel-requirement">60 u TO RESCUE</span>
             </section>
           </div>
-          <div class="hud-controls" aria-label="Controls"><kbd>E</kbd> CONNECT <span></span><kbd>F</kbd> TRANSFER <span></span><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>
+          <div class="hud-controls" aria-label="Controls"><kbd>E</kbd> CONNECT <span></span><kbd>F</kbd> TRANSFER <span></span><span id="fuel-jet-control" hidden><kbd>Q</kbd> JET</span><span></span><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>
+        </aside>
+
+        <aside id="tutorial-guide" class="tutorial-guide" aria-live="polite" hidden>
+          <span id="tutorial-step-count" class="tutorial-step-count">STEP 1 / 6</span>
+          <strong id="tutorial-step-title">FLIGHT CONTROLS</strong>
+          <p id="tutorial-step-copy">Use A / D to rotate the refuelling ship.</p>
+          <button id="tutorial-exit-button" class="text-button" type="button">Exit tutorial</button>
         </aside>
 
         <section id="pause-screen" class="screen screen--modal" aria-labelledby="pause-title" hidden>
@@ -115,6 +165,7 @@
             <h2 id="result-title">MISSION <span>COMPLETE</span></h2>
             <p id="result-copy">Flight test complete.</p>
             <button id="retry-button" class="primary-button" type="button"><span>Fly again</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+            <button id="next-level-button" class="primary-button" type="button"><span>Next level</span><span class="button-arrow" aria-hidden="true">↗</span></button>
             <button id="result-menu-button" class="text-button" type="button">Return to launch deck</button>
           </div>
         </section>
@@ -124,7 +175,7 @@
 
       <footer class="bottombar">
         <span><i class="footer-signal"></i> G0683 · NAVIGATION SIMULATOR</span>
-        <span class="footer-center">LEVEL 01 <b>—</b> OUTER RIM RESCUE</span>
+        <span id="level-footer" class="footer-center">LEVEL 01 <b>—</b> OUTER RIM RESCUE</span>
         <span>BUILD <b>1.0.0</b></span>
       </footer>
     </main>

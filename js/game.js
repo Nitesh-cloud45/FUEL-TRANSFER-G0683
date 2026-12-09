@@ -36,6 +36,7 @@ export class Game {
     this.receiver = null;
     this.completedReceivers = 0;
     this.tutorialMode = false;
+    this.tutorialRunId = 0;
     this.tutorialFlags = { rotated: false, thrust: false, brake: false };
     this.time = 0;
     this.collisions = 0;
@@ -147,8 +148,10 @@ export class Game {
     if (level && level.id !== this.level.id) this.selectLevel(level);
     this.resetFlight();
     this.tutorialMode = options.tutorial === true;
+    if (this.tutorialMode) this.tutorialRunId += 1;
     this.tutorialStartAngle = this.player.angle;
     this.input.clear();
+    this.input.setGameplayActive(true);
     this.state.set(GAME_CONFIG.states.PLAYING);
   }
 
@@ -160,17 +163,20 @@ export class Game {
   pause() {
     if (this.state.current !== GAME_CONFIG.states.PLAYING) return;
     this.input.clear();
+    this.input.setGameplayActive(false);
     this.state.set(GAME_CONFIG.states.PAUSED);
   }
 
   resume() {
     if (this.state.current !== GAME_CONFIG.states.PAUSED) return;
     this.input.clear();
+    this.input.setGameplayActive(true);
     this.state.set(GAME_CONFIG.states.PLAYING);
   }
 
   returnToMenu() {
     this.input.clear();
+    this.input.setGameplayActive(false);
     this.tutorialMode = false;
     this.resetFlight();
     this.state.set(GAME_CONFIG.states.MENU);

@@ -9,6 +9,7 @@ export class InputController {
     this.target = target;
     this.down = new Set();
     this.justPressed = new Set();
+    this.gameplayActive = false;
     this.onKeyDown = this.handleKeyDown.bind(this);
     this.onKeyUp = this.handleKeyUp.bind(this);
     this.onBlur = this.clear.bind(this);
@@ -19,7 +20,10 @@ export class InputController {
 
   handleKeyDown(event) {
     if (!GAMEPLAY_KEYS.has(event.code)) return;
-    if (event.code === "Space" && event.target instanceof HTMLElement && event.target.closest("button")) return;
+    if (event.code === "Space"
+      && !this.gameplayActive
+      && event.target instanceof HTMLElement
+      && event.target.closest("button")) return;
     event.preventDefault();
     if (!this.down.has(event.code)) this.justPressed.add(event.code);
     this.down.add(event.code);
@@ -44,6 +48,10 @@ export class InputController {
   clear() {
     this.down.clear();
     this.justPressed.clear();
+  }
+
+  setGameplayActive(active) {
+    this.gameplayActive = active;
   }
 
   destroy() {
