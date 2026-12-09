@@ -7,8 +7,10 @@ export class FlightHud {
     this.speedValue = root.querySelector("#speed-value");
     this.speedBar = root.querySelector("#speed-bar");
     this.sourceFuelValue = root.querySelector("#source-fuel-value");
+    this.sourceFuelAmount = root.querySelector("#source-fuel-amount");
     this.sourceFuelBar = root.querySelector("#source-fuel-bar");
     this.receiverFuelValue = root.querySelector("#receiver-fuel-value");
+    this.receiverFuelAmount = root.querySelector("#receiver-fuel-amount");
     this.receiverFuelBar = root.querySelector("#receiver-fuel-bar");
     this.hullValue = root.querySelector("#hull-value");
     this.distanceValue = root.querySelector("#dock-distance");
@@ -26,10 +28,8 @@ export class FlightHud {
     const speed = Math.min(Math.hypot(player.vx, player.vy), GAME_CONFIG.physics.maxSpeed);
     this.speedValue.textContent = Math.round(speed).toString().padStart(3, "0");
     this.speedBar.style.width = `${(speed / GAME_CONFIG.physics.maxSpeed) * 100}%`;
-    this.sourceFuelValue.textContent = Math.round(player.fuel).toString();
-    this.sourceFuelBar.style.width = `${player.fuel}%`;
-    this.receiverFuelValue.textContent = Math.round(receiver.fuel).toString();
-    this.receiverFuelBar.style.width = `${receiver.fuel}%`;
+    this.updateFuelGauge(player, this.sourceFuelValue, this.sourceFuelAmount, this.sourceFuelBar);
+    this.updateFuelGauge(receiver, this.receiverFuelValue, this.receiverFuelAmount, this.receiverFuelBar);
     this.hullValue.textContent = `${Math.ceil(player.hull)}%`;
 
     const metrics = measureRescueAlignment(player, receiver);
@@ -79,5 +79,18 @@ export class FlightHud {
     this.root.dataset.receiverX = receiver.x.toFixed(1);
     this.root.dataset.receiverY = receiver.y.toFixed(1);
     this.root.dataset.collisions = game.collisions.toString();
+  }
+
+  updateFuelGauge(ship, value, amount, bar) {
+    const percentage = ship.fuelCapacity > 0
+      ? Math.max(0, Math.min(100, (ship.fuel / ship.fuelCapacity) * 100))
+      : 0;
+    value.textContent = Math.round(percentage).toString();
+    amount.textContent = `${ship.fuel.toFixed(1)} / ${ship.fuelCapacity} u`;
+    bar.style.width = `${percentage}%`;
+    bar.parentElement.setAttribute("aria-valuenow", percentage.toFixed(1));
+    bar.parentElement.classList.toggle("fuel-track--low", percentage <= 20);
+    bar.parentElement.classList.toggle("fuel-track--medium", percentage > 20 && percentage <= 50);
+    bar.parentElement.classList.toggle("fuel-track--high", percentage > 50);
   }
 }

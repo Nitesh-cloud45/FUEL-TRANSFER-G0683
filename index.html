@@ -63,7 +63,10 @@
             <section class="fuel-card fuel-card--player" aria-label="Refuelling ship fuel">
               <span class="hud-label">G0683 · SUPPLY</span>
               <strong><span id="source-fuel-value">100</span><small>%</small></strong>
-              <div class="fuel-track"><span id="source-fuel-bar"></span></div>
+              <span id="source-fuel-amount" class="fuel-quantity">100 / 100 u</span>
+              <div class="fuel-track fuel-track--high" role="meter" aria-label="G0683 fuel" aria-valuemin="0" aria-valuemax="100">
+                <span id="source-fuel-bar"></span>
+              </div>
               <span class="hull-readout">HULL <b id="hull-value">100%</b></span>
             </section>
             <section class="connection-card" aria-label="Docking alignment">
@@ -76,7 +79,11 @@
             <section class="fuel-card fuel-card--receiver" aria-label="Stranded receiver fuel">
               <span class="hud-label"><i class="warning-pip"></i> ATLAS-04 · CRITICAL</span>
               <strong><span id="receiver-fuel-value">12</span><small>%</small></strong>
-              <div class="fuel-track fuel-track--receiver"><span id="receiver-fuel-bar"></span></div>
+              <span id="receiver-fuel-amount" class="fuel-quantity">12 / 100 u</span>
+              <div class="fuel-track fuel-track--receiver fuel-track--low" role="meter" aria-label="ATLAS-04 fuel" aria-valuemin="0" aria-valuemax="100">
+                <span id="receiver-fuel-bar"></span>
+              </div>
+              <span id="fuel-required" class="fuel-requirement">60 u TO RESCUE</span>
             </section>
           </div>
           <div class="hud-controls" aria-label="Controls"><kbd>E</kbd> CONNECT <span></span><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>

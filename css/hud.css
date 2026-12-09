@@ -24,9 +24,13 @@
 .fuel-card { min-width: 0; padding: 11px 13px; }
 .fuel-card > strong { display: block; margin-top: 3px; color: #eff8ff; font: 500 21px var(--mono); }
 .fuel-card > strong small { margin-left: 3px; color: #9cacc6; font-size: 10px; }
+.fuel-quantity { display: block; margin-top: 2px; color: #a9bad3; font: 7px var(--mono); letter-spacing: 0.04em; }
+.fuel-requirement { display: block; margin-top: 5px; color: #ffb389; font: 7px var(--mono); letter-spacing: 0.06em; }
 .fuel-track, .stability-track { height: 4px; margin-top: 7px; overflow: hidden; border-radius: 4px; background: rgba(130, 157, 202, 0.18); }
-.fuel-track > span, .stability-track > span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5de7dc, #66a8ff); transition: width 150ms linear; }
-.fuel-track--receiver > span { background: linear-gradient(90deg, #ff876f, #ffd178); }
+.fuel-track > span, .stability-track > span { display: block; width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5de7dc, #66a8ff); transition: width 220ms ease, background 220ms ease; }
+.fuel-track--low > span { background: linear-gradient(90deg, #ff766f, #ff9a76); }
+.fuel-track--medium > span { background: linear-gradient(90deg, #ffb45f, #f8d36e); }
+.fuel-track--high > span { background: linear-gradient(90deg, #5de7dc, #66a8ff); }
 .warning-pip { width: 6px; height: 6px; border-radius: 50%; background: #ff9a76; box-shadow: 0 0 8px rgba(255, 134, 98, 0.75); }
 .fuel-card--receiver .hud-label { color: #d7a29a; }
 .hull-readout { display: flex; justify-content: space-between; margin-top: 7px; color: #7f91ac; font: 7px var(--mono); letter-spacing: 0.08em; }
@@ -58,6 +62,7 @@
   .fuel-card { padding: 8px 7px; }
   .fuel-card .hud-label { gap: 4px; font-size: 6px; letter-spacing: 0.02em; }
   .fuel-card > strong { font-size: 17px; }
+  .fuel-quantity, .fuel-requirement { font-size: 6px; }
   .connection-card { padding: 8px 7px; }
   .connection-card > div > span { font-size: 6px; }
   .connection-card > div > strong { font-size: 8px; }
