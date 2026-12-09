@@ -200,7 +200,10 @@ export class Game {
       if (this.input.consumePressed("Escape") || this.input.consumePressed("KeyP")) {
         this.pause();
       } else {
-        if (this.input.consumePressed("KeyR")) this.resetFlight();
+        if (this.input.consumePressed("KeyR")) {
+          this.resetFlight();
+          this.tutorialStartAngle = this.player.angle;
+        }
         const bounds = { width: this.width, height: this.height };
         this.obstacles.forEach((obstacle) => obstacle.update(delta, bounds));
         const previousSpeed = Math.hypot(this.player.vx, this.player.vy);

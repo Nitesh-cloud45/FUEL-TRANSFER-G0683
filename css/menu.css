@@ -137,6 +137,7 @@ kbd { display: inline-grid; min-width: 21px; height: 21px; place-items: center; 
   transition: border-color 150ms ease, transform 150ms ease;
 }
 .level-card:not(:disabled):hover { transform: translateY(-2px); border-color: var(--cyan); }
+.level-card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .level-card:disabled { opacity: 0.48; cursor: not-allowed; }
 .level-card-index { color: var(--cyan); font: 10px var(--mono); letter-spacing: 0.1em; }
 .level-card strong { font-size: 11px; font-weight: 600; }

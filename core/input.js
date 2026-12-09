@@ -20,10 +20,10 @@ export class InputController {
 
   handleKeyDown(event) {
     if (!GAMEPLAY_KEYS.has(event.code)) return;
-    if (event.code === "Space"
-      && !this.gameplayActive
-      && event.target instanceof HTMLElement
-      && event.target.closest("button")) return;
+    if (event.code === "Space" && !this.gameplayActive && event.target instanceof HTMLElement) {
+      const onControl = event.target.closest("button, input, select, textarea");
+      if (onControl) return;
+    }
     event.preventDefault();
     if (!this.down.has(event.code)) this.justPressed.add(event.code);
     this.down.add(event.code);

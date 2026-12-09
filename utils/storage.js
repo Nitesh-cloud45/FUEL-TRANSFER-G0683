@@ -56,7 +56,13 @@ export function loadProgress() {
   const completedLevels = Array.isArray(saved?.completedLevels)
     ? [...new Set(saved.completedLevels.filter((id) => Number.isInteger(id) && id >= 1 && id <= 5))]
     : [];
-  const scores = saved?.scores && typeof saved.scores === "object" ? saved.scores : {};
+  const rawScores = saved?.scores && typeof saved.scores === "object" ? saved.scores : {};
+  const scores = Object.fromEntries(
+    Object.entries(rawScores)
+      .filter(([id, score]) => Number.isInteger(Number(id)) && Number(id) >= 1 && Number(id) <= 5
+        && Number.isFinite(score) && score >= 0)
+      .map(([id, score]) => [id, score]),
+  );
   return { highestUnlockedLevel, completedLevels, scores };
 }
 
