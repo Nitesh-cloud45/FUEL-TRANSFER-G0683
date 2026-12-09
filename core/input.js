@@ -1,6 +1,6 @@
 const GAMEPLAY_KEYS = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD",
-  "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+  "KeyF", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
   "Space", "Escape", "KeyP", "KeyR", "KeyE",
 ]);
 

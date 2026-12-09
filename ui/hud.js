@@ -18,6 +18,10 @@ export class FlightHud {
     this.alignmentValue = root.querySelector("#dock-alignment");
     this.relativeSpeedValue = root.querySelector("#dock-speed");
     this.stabilityBar = root.querySelector("#stability-bar");
+    this.stabilityValue = root.querySelector("#stability-value");
+    this.transferProgressBar = root.querySelector("#transfer-progress-bar");
+    this.transferProgressValue = root.querySelector("#transfer-progress-value");
+    this.fuelRequired = root.querySelector("#fuel-required");
     this.status = root.querySelector("#rescue-status");
     this.objective = root.querySelector("#rescue-objective");
     this.connectionCard = root.querySelector(".connection-card");
@@ -41,6 +45,22 @@ export class FlightHud {
     this.alignmentValue.textContent = `${alignment}°`;
     this.relativeSpeedValue.textContent = `${Math.round(metrics.relativeSpeed)} m/s`;
     this.stabilityBar.style.width = `${Math.round(stability.overall * 100)}%`;
+    const stabilityPercent = Math.round(stability.overall * 100);
+    this.stabilityValue.textContent = `${stabilityPercent}%`;
+    this.stabilityBar.parentElement.setAttribute("aria-valuenow", stabilityPercent.toString());
+    this.connectionCard.classList.toggle(
+      "connection-card--stress",
+      docking.status === "connected" && stability.overall < GAME_CONFIG.rescue.minTransferStability + 0.12,
+    );
+    const transferPercent = Math.min(100, Math.round(
+      (transfer.transferred / GAME_CONFIG.rescue.requiredFuel) * 100,
+    ));
+    this.transferProgressBar.style.width = `${transferPercent}%`;
+    this.transferProgressBar.parentElement.setAttribute("aria-valuenow", transferPercent.toString());
+    this.transferProgressValue.textContent = `${transferPercent}% · ${transfer.transferred.toFixed(1)} u`;
+    this.fuelRequired.textContent = transfer.completed
+      ? "DELIVERY COMPLETE"
+      : `${Math.max(0, GAME_CONFIG.rescue.requiredFuel - transfer.transferred).toFixed(1)} u TO GOAL`;
     this.distanceValue.classList.toggle("metric-good", metrics.distance <= GAME_CONFIG.rescue.maxDockDistance);
     this.alignmentValue.classList.toggle("metric-good", alignment <= GAME_CONFIG.rescue.maxDockAngle * 57.3);
     this.relativeSpeedValue.classList.toggle("metric-good", metrics.relativeSpeed <= GAME_CONFIG.rescue.maxDockSpeed);
@@ -65,9 +85,17 @@ export class FlightHud {
     this.status.textContent = docking.feedbackTimer > 0
       ? docking.feedback
       : connected
-        ? "CONNECTION ESTABLISHED · HOLD POSITION"
+        ? transfer.state === "unstable"
+          ? "CONNECTION STRESSED · STABILIZE TO TRANSFER"
+          : transfer.state === "empty"
+            ? "SUPPLY DEPLETED · RESCUE INCOMPLETE"
+            : transfer.state === "receiver-full"
+              ? "RECEIVER CAPACITY REACHED"
+              : transfer.active
+                ? `TRANSFERRING ${transferPercent}% · HOLD F · MAINTAIN STABILITY`
+                : "HOLD F TO TRANSFER · E TO DISCONNECT"
         : disconnecting
-          ? (docking.deliveryComplete ? "Fuel delivery complete · safe release" : "Transfer paused · disconnecting")
+          ? (docking.deliveryComplete ? "FUEL DELIVERED · SAFE RELEASE" : "TRANSFER PAUSED · SAFE RELEASE")
           : readiness.message;
     this.root.dataset.distance = metrics.distance.toFixed(2);
     this.root.dataset.alignment = alignment.toString();

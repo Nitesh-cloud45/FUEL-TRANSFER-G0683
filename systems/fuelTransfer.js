@@ -4,30 +4,76 @@ export class FuelTransferSystem {
   constructor() {
     this.transferred = 0;
     this.completed = false;
+    this.active = false;
+    this.state = "idle";
     this.flowParticles = [];
     this.emissionCarry = 0;
   }
 
-  update(delta, player, receiver, docking) {
-    if (docking.status !== "connected" || this.completed) {
+  update(delta, player, receiver, docking, requested, stability) {
+    const rescue = GAME_CONFIG.rescue;
+    this.active = false;
+
+    if (this.completed) {
+      this.state = "complete";
+      this.updateParticles(delta);
+      return true;
+    }
+
+    if (docking.status !== "connected") {
+      this.state = "disconnected";
       this.updateParticles(delta);
       return false;
     }
 
-    const rescue = GAME_CONFIG.rescue;
-    const remaining = rescue.requiredFuel - this.transferred;
+    if (!requested) {
+      this.state = "waiting";
+      this.updateParticles(delta);
+      return false;
+    }
+
+    if (stability < rescue.minTransferStability) {
+      this.state = "unstable";
+      this.updateParticles(delta);
+      return false;
+    }
+
+    if (player.fuel <= 0) {
+      this.state = "empty";
+      this.updateParticles(delta);
+      return false;
+    }
+
+    if (receiver.fuel >= receiver.fuelCapacity
+      || receiver.fuel >= rescue.receiverTargetFuel) {
+      this.state = "receiver-full";
+      this.updateParticles(delta);
+      return false;
+    }
+
+    const remaining = Math.min(
+      rescue.requiredFuel - this.transferred,
+      rescue.receiverTargetFuel - receiver.fuel,
+      receiver.fuelCapacity - receiver.fuel,
+    );
     const amount = Math.min(remaining, rescue.transferRate * delta, player.fuel);
     if (amount > 0) {
-      this.transferred += amount;
+      this.transferred = Math.min(rescue.requiredFuel, this.transferred + amount);
       player.fuel = Math.max(0, player.fuel - amount);
-      receiver.fuel = Math.min(rescue.receiverTargetFuel, receiver.fuel + amount);
+      receiver.fuel = Math.min(receiver.fuelCapacity, rescue.receiverTargetFuel, receiver.fuel + amount);
+      this.active = true;
+      this.state = "transferring";
       this.emitParticles(delta);
+    } else {
+      this.state = "receiver-full";
     }
     this.updateParticles(delta);
 
     if (this.transferred >= rescue.requiredFuel - 0.001) {
       this.transferred = rescue.requiredFuel;
       this.completed = true;
+      this.active = false;
+      this.state = "complete";
       docking.finishTransfer();
       return true;
     }
@@ -81,6 +127,8 @@ export class FuelTransferSystem {
   reset() {
     this.transferred = 0;
     this.completed = false;
+    this.active = false;
+    this.state = "idle";
     this.flowParticles.length = 0;
     this.emissionCarry = 0;
   }

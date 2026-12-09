@@ -43,6 +43,7 @@
             <div class="control-item"><span class="key-cluster"><kbd>A</kbd><kbd>D</kbd></span><span>ROTATE</span></div>
             <div class="control-item"><span class="key-cluster"><kbd>SPACE</kbd></span><span>BRAKE</span></div>
             <div class="control-item"><span class="key-cluster"><kbd>E</kbd></span><span>CONNECT</span></div>
+            <div class="control-item"><span class="key-cluster"><kbd>F</kbd></span><span>TRANSFER</span></div>
           </div>
           <span class="screen-index">01 <i></i> 05</span>
         </section>
@@ -73,7 +74,16 @@
               <div><span>PORT RANGE</span><strong id="dock-distance">--</strong></div>
               <div><span>ALIGNMENT</span><strong id="dock-alignment">--</strong></div>
               <div><span>REL. SPEED</span><strong id="dock-speed">--</strong></div>
-              <div class="stability-track"><span id="stability-bar"></span></div>
+              <div class="stability-readout"><span>STABILITY</span><strong id="stability-value">--%</strong></div>
+              <div class="stability-track" role="meter" aria-label="Connection stability" aria-valuemin="0" aria-valuemax="100">
+                <span id="stability-bar"></span>
+              </div>
+              <div class="transfer-progress">
+                <div><span>FUEL DELIVERY</span><strong id="transfer-progress-value">0%</strong></div>
+                <div class="transfer-track" role="meter" aria-label="Fuel delivery progress" aria-valuemin="0" aria-valuemax="100">
+                  <span id="transfer-progress-bar"></span>
+                </div>
+              </div>
               <button id="connect-button" class="connect-button" type="button">CONNECT <kbd>E</kbd></button>
             </section>
             <section class="fuel-card fuel-card--receiver" aria-label="Stranded receiver fuel">
@@ -86,7 +96,7 @@
               <span id="fuel-required" class="fuel-requirement">60 u TO RESCUE</span>
             </section>
           </div>
-          <div class="hud-controls" aria-label="Controls"><kbd>E</kbd> CONNECT <span></span><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>
+          <div class="hud-controls" aria-label="Controls"><kbd>E</kbd> CONNECT <span></span><kbd>F</kbd> TRANSFER <span></span><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>
         </aside>
 
         <section id="pause-screen" class="screen screen--modal" aria-labelledby="pause-title" hidden>

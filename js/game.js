@@ -165,7 +165,15 @@ export class Game {
         if (dockingUpdate?.stability) {
           this.bestStability = Math.max(this.bestStability, dockingUpdate.stability.overall);
         }
-        this.transfer.update(delta, this.player, this.receiver, this.docking);
+        const stability = dockingUpdate?.stability?.overall ?? 0;
+        this.transfer.update(
+          delta,
+          this.player,
+          this.receiver,
+          this.docking,
+          this.input.isDown("KeyF"),
+          stability,
+        );
         if (dockingUpdate?.completed && this.state.current === GAME_CONFIG.states.PLAYING) {
           this.score = calculateRescueScore({
             elapsed: this.time,
@@ -227,9 +235,11 @@ export class Game {
     context.moveTo(playerConnector.x, playerConnector.y);
     context.quadraticCurveTo(controlX, controlY, receiverPort.x, receiverPort.y);
     context.stroke();
-    context.strokeStyle = this.docking.status === "connected" ? "#57d9e8" : "#b4c7d7";
-    context.lineWidth = 2.2;
-    context.shadowBlur = this.docking.status === "connected" ? 11 : 4;
+    context.strokeStyle = this.transfer.active
+      ? "#a6ffd4"
+      : this.docking.status === "connected" ? "#57d9e8" : "#b4c7d7";
+    context.lineWidth = this.transfer.active ? 3 : 2.2;
+    context.shadowBlur = this.transfer.active ? 16 : this.docking.status === "connected" ? 11 : 4;
     context.shadowColor = "#6ef6ff";
     context.beginPath();
     context.moveTo(playerConnector.x, playerConnector.y);

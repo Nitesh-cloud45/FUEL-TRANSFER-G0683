@@ -41,8 +41,14 @@
 .connection-card > div > strong { color: #dceaff; font: 9px var(--mono); }
 .connection-card > div > strong.metric-good { color: #73ebca; }
 .connection-card > div > strong.metric-warning { color: #ffbd80; }
-.stability-track { margin: 7px 0 9px; }
+.stability-readout, .transfer-progress > div:first-child { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; color: #8598b5; font: 7px var(--mono); letter-spacing: 0.08em; }
+.stability-readout strong, .transfer-progress > div:first-child strong { color: #c9d8ed; font: 8px var(--mono); }
+.stability-track { margin: 4px 0 7px; }
 .stability-track > span { width: 0; background: linear-gradient(90deg, #ff956e, #f8d36e, #66e4c5); transition: width 120ms linear; }
+.connection-card--stress .stability-track > span { background: linear-gradient(90deg, #ff6e69, #ffb96a); }
+.transfer-progress { margin-bottom: 8px; }
+.transfer-track { height: 3px; margin-top: 5px; overflow: hidden; border-radius: 4px; background: rgba(130, 157, 202, 0.18); }
+.transfer-track > span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6de8ff, #78ffbd); box-shadow: 0 0 8px rgba(104, 242, 213, 0.6); transition: width 180ms ease; }
 .connect-button { display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 7px 9px; border: 1px solid rgba(111, 222, 243, 0.5); border-radius: 5px; color: #c9faff; background: rgba(36, 106, 133, 0.22); font: 8px var(--mono); letter-spacing: 0.08em; cursor: pointer; pointer-events: auto; }
 .connect-button:hover { border-color: #79ecf3; background: rgba(36, 132, 154, 0.34); }
 .connect-button:disabled { color: #a4b4c6; border-color: rgba(133, 164, 220, 0.18); background: rgba(41, 54, 74, 0.34); cursor: default; }
@@ -57,13 +63,14 @@
   .hud-objective { right: 10px; min-width: 0; max-width: 175px; }
   .hud-objective strong { font-size: 8px; }
   .hud-objective > span:last-child { font-size: 8px; }
-  .hud-controls { right: 12px; bottom: 12px; }
+  .hud-controls { right: 12px; bottom: 12px; left: 12px; justify-content: center; gap: 5px; font-size: 6px; letter-spacing: 0.02em; }
   .rescue-readouts { right: 10px; bottom: 48px; left: 10px; grid-template-columns: minmax(0, 1fr) minmax(130px, 1.05fr) minmax(0, 1fr); gap: 5px; }
   .fuel-card { padding: 8px 7px; }
   .fuel-card .hud-label { gap: 4px; font-size: 6px; letter-spacing: 0.02em; }
   .fuel-card > strong { font-size: 17px; }
   .fuel-quantity, .fuel-requirement { font-size: 6px; }
   .connection-card { padding: 8px 7px; }
+  .transfer-progress > div:first-child { font-size: 6px; letter-spacing: 0.02em; }
   .connection-card > div > span { font-size: 6px; }
   .connection-card > div > strong { font-size: 8px; }
   .connect-button { font-size: 7px; }
