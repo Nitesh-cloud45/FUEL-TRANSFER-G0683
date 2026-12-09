@@ -15,6 +15,7 @@ export const GAME_CONFIG = Object.freeze({
     reverseAcceleration: 112,
     maxSpeed: 205,
     turnAcceleration: 9.5,
+    turnReleaseAcceleration: 18,
     maxTurnSpeed: 2.8,
     linearDrag: 0.62,
     emergencyBrake: 10,
@@ -24,7 +25,8 @@ export const GAME_CONFIG = Object.freeze({
   rescue: Object.freeze({
     sourceFuel: 100,
     receiverFuel: 12,
-    requiredFuel: 72,
+    receiverTargetFuel: 72,
+    requiredFuel: 60,
     transferRate: 8,
     maxDockDistance: 19,
     maxDockAngle: 0.2,

@@ -14,11 +14,10 @@ export function updateMovement(ship, input, delta, bounds) {
   const reversing = input.isDown("ArrowDown", "KeyS");
   const braking = input.isDown("Space");
 
-  ship.angularVelocity = approach(
-    ship.angularVelocity,
-    turning * config.maxTurnSpeed,
-    config.turnAcceleration * delta,
-  );
+  const turnAcceleration = turning === 0
+    ? config.turnReleaseAcceleration
+    : config.turnAcceleration;
+  ship.angularVelocity = approach(ship.angularVelocity, turning * config.maxTurnSpeed, turnAcceleration * delta);
   ship.angle += ship.angularVelocity * delta;
 
   if (thrusting || reversing) {

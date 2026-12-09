@@ -64,3 +64,9 @@
   .connect-button { font-size: 7px; }
   .hull-readout { font-size: 6px; }
 }
+
+@media (max-height: 570px) and (min-width: 601px) {
+  .rescue-readouts { bottom: 42px; }
+  .hud-controls { bottom: 10px; }
+  .hud-card { top: 12px; }
+}

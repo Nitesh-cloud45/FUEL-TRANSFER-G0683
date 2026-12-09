@@ -20,7 +20,7 @@ export class FuelTransferSystem {
     if (amount > 0) {
       this.transferred += amount;
       player.fuel = Math.max(0, player.fuel - amount);
-      receiver.fuel = Math.min(rescue.requiredFuel, receiver.fuel + amount);
+      receiver.fuel = Math.min(rescue.receiverTargetFuel, receiver.fuel + amount);
       this.emitParticles(delta);
     }
     this.updateParticles(delta);

@@ -49,6 +49,10 @@ export class FlightHud {
     const connected = docking.status === "connected";
     const disconnecting = docking.status === "disconnecting";
     this.connectionCard.classList.toggle("connection-card--linked", connected || disconnecting);
+    this.connectionCard.classList.toggle(
+      "connection-card--error",
+      docking.feedbackTimer > 0 && docking.status === "disconnected",
+    );
     this.connectButton.disabled = disconnecting;
     this.connectButton.innerHTML = connected
       ? 'DISCONNECT <kbd>E</kbd>'
