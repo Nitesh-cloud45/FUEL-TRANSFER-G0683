@@ -1,6 +1,7 @@
 export function resolveObstacleCollisions(ship, obstacles, shipRadius) {
   const contacts = [];
   for (const obstacle of obstacles) {
+    if (obstacle.destroyed) continue;
     const dx = ship.x - obstacle.x;
     const dy = ship.y - obstacle.y;
     const minimumDistance = shipRadius + obstacle.radius;

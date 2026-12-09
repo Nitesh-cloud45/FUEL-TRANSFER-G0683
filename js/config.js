@@ -26,6 +26,9 @@ export const GAME_CONFIG = Object.freeze({
     receiverMaxDriftSpeed: 60,
     forwardFuelRate: 0.65,
     reverseFuelRate: 0.4,
+    fuelJetCost: 1.5,
+    fuelJetRange: 120,
+    fuelJetCone: 0.24,
   }),
   rescue: Object.freeze({
     sourceFuel: 100,

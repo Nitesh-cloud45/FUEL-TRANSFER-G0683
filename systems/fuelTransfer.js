@@ -1,7 +1,8 @@
 import { GAME_CONFIG } from "../js/config.js";
 
 export class FuelTransferSystem {
-  constructor() {
+  constructor(limits = GAME_CONFIG.rescue) {
+    this.limits = limits;
     this.transferred = 0;
     this.completed = false;
     this.active = false;
@@ -11,7 +12,7 @@ export class FuelTransferSystem {
   }
 
   update(delta, player, receiver, docking, requested, stability) {
-    const rescue = GAME_CONFIG.rescue;
+    const rescue = this.limits;
     this.active = false;
 
     if (this.completed) {

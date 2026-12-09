@@ -1,10 +1,19 @@
 export class Obstacle {
-  constructor({ type, x, y, radius, seed }) {
+  constructor({ type, x, y, radius, seed, destructible = false, health = 4, motion = null }) {
     this.type = type;
     this.x = x;
     this.y = y;
+    this.homeX = x;
+    this.homeY = y;
     this.radius = radius;
     this.seed = seed;
+    this.destructible = destructible;
+    this.health = health;
+    this.maxHealth = health;
+    this.destroyed = false;
+    this.motion = motion;
+    this.time = 0;
+    this.impactFlash = 0;
     this.points = Array.from({ length: type === "debris" ? 6 : 9 }, (_, index) => {
       const variation = Math.sin(seed * 1.7 + index * 12.31) * 0.13;
       return 0.78 + ((Math.sin(seed + index * 4.77) + 1) / 2) * 0.27 + variation;
@@ -12,14 +21,53 @@ export class Obstacle {
     this.rotation = seed * 0.17;
   }
 
+  update(delta, bounds) {
+    this.time += delta;
+    this.impactFlash = Math.max(0, this.impactFlash - delta);
+    if (!this.motion) return;
+    const offset = Math.sin(this.time * this.motion.speed + (this.motion.phase ?? 0));
+    if (this.motion.axis === "x") {
+      this.x = this.homeX + offset * this.motion.amplitude * bounds.width;
+    } else {
+      this.y = this.homeY + offset * this.motion.amplitude * bounds.height;
+    }
+  }
+
+  takeFuelJetImpact() {
+    if (!this.destructible || this.destroyed) return false;
+    this.health = Math.max(0, this.health - 1);
+    this.impactFlash = 0.28;
+    this.destroyed = this.health === 0;
+    return this.destroyed;
+  }
+
   render(context, x, y, scale) {
+    if (this.destroyed) return;
     const radius = this.radius * scale;
     context.save();
     context.translate(x, y);
     context.rotate(this.rotation);
     if (this.type === "debris") this.drawDebris(context, radius);
     else this.drawAsteroid(context, radius);
+    if (this.impactFlash > 0) {
+      context.globalAlpha = this.impactFlash / 0.28;
+      context.fillStyle = "#b9fbff";
+      context.beginPath();
+      context.arc(0, 0, radius * 0.72, 0, Math.PI * 2);
+      context.fill();
+    }
+    if (this.destructible) this.drawHealth(context, radius);
     context.restore();
+  }
+
+  drawHealth(context, radius) {
+    const width = Math.max(20, radius * 1.7);
+    const left = -width / 2;
+    const top = -radius - 9;
+    context.fillStyle = "rgba(5, 11, 24, 0.86)";
+    context.fillRect(left, top, width, 3);
+    context.fillStyle = this.health <= 1 ? "#ff8c77" : "#75eff0";
+    context.fillRect(left, top, width * (this.health / this.maxHealth), 3);
   }
 
   drawAsteroid(context, radius) {

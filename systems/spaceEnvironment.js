@@ -29,8 +29,8 @@ export class SpaceEnvironment {
     this.time = 0;
   }
 
-  update(delta) {
-    this.time += delta;
+  update(delta, reducedMotion = false) {
+    if (!reducedMotion) this.time += delta;
   }
 
   render(context, width, height, parallaxX = 0, parallaxY = 0) {

@@ -6,7 +6,7 @@ const approach = (value, target, amount) => {
   return Math.max(value - amount, target);
 };
 
-export function updateMovement(ship, input, delta, bounds) {
+export function updateMovement(ship, input, delta, bounds, sensitivity = 1) {
   const config = GAME_CONFIG.physics;
   const turning = Number(input.isDown("ArrowRight", "KeyD"))
     - Number(input.isDown("ArrowLeft", "KeyA"));
@@ -17,9 +17,13 @@ export function updateMovement(ship, input, delta, bounds) {
   const braking = input.isDown("Space");
 
   const turnAcceleration = turning === 0
-    ? config.turnReleaseAcceleration
-    : config.turnAcceleration;
-  ship.angularVelocity = approach(ship.angularVelocity, turning * config.maxTurnSpeed, turnAcceleration * delta);
+    ? config.turnReleaseAcceleration * sensitivity
+    : config.turnAcceleration * sensitivity;
+  ship.angularVelocity = approach(
+    ship.angularVelocity,
+    turning * config.maxTurnSpeed * sensitivity,
+    turnAcceleration * delta,
+  );
   ship.angle += ship.angularVelocity * delta;
 
   if (thrusting || reversing) {

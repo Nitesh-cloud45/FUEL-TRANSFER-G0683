@@ -8,6 +8,7 @@ export class SpaceShip {
     name = "G0683",
     fuelCapacity = 100,
     fuel = fuelCapacity,
+    portScale = 1,
   }) {
     this.x = x;
     this.y = y;
@@ -23,6 +24,7 @@ export class SpaceShip {
     this.reversePower = 0;
     this.fuelCapacity = fuelCapacity;
     this.fuel = Math.max(0, Math.min(fuel, fuelCapacity));
+    this.portScale = portScale;
     this.hull = role === "receiver" ? 100 : 100;
     this.collisionCooldown = 0;
   }
@@ -161,24 +163,26 @@ export class SpaceShip {
 
     if (receiving) {
       context.save();
+      context.translate(28 * this.portScale, 0);
+      context.scale(this.portScale, this.portScale);
       context.shadowBlur = 12;
       context.shadowColor = "#79f2ff";
       context.fillStyle = "#173f5d";
       context.strokeStyle = "#9effff";
       context.lineWidth = 1.4;
       context.beginPath();
-      context.arc(28, 0, 5.3, 0, Math.PI * 2);
+      context.arc(0, 0, 5.3, 0, Math.PI * 2);
       context.fill();
       context.stroke();
       context.shadowBlur = 0;
       context.fillStyle = "#72f1ff";
       context.beginPath();
-      context.arc(28, 0, 1.8, 0, Math.PI * 2);
+      context.arc(0, 0, 1.8, 0, Math.PI * 2);
       context.fill();
       context.strokeStyle = "rgba(255, 217, 132, 0.82)";
       context.lineWidth = 0.8;
       context.beginPath();
-      context.arc(28, 0, 8.5, 0, Math.PI * 2);
+      context.arc(0, 0, 8.5, 0, Math.PI * 2);
       context.stroke();
       context.restore();
     }

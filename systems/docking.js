@@ -15,7 +15,8 @@ export function getDockingReadiness(metrics, limits = GAME_CONFIG.rescue) {
 }
 
 export class DockingSystem {
-  constructor() {
+  constructor(limits = GAME_CONFIG.rescue) {
+    this.limits = limits;
     this.status = "disconnected";
     this.feedback = "Approach the marked fuel port";
     this.feedbackTimer = 0;
@@ -37,7 +38,7 @@ export class DockingSystem {
     }
 
     const metrics = measureRescueAlignment(player, receiver);
-    const limits = GAME_CONFIG.rescue;
+    const limits = this.limits;
     const readiness = getDockingReadiness(metrics, limits);
     if (!readiness.ready) {
       return this.fail(readiness.message);
@@ -55,8 +56,8 @@ export class DockingSystem {
     }
 
     const metrics = measureRescueAlignment(player, receiver);
-    const stability = measureTransferStability(metrics, GAME_CONFIG.rescue);
-    if (stability.overall < GAME_CONFIG.rescue.safeDisconnectStability) {
+    const stability = measureTransferStability(metrics, this.limits);
+    if (stability.overall < this.limits.safeDisconnectStability) {
       return this.fail("CONNECTION STRESSED · STABILIZE BEFORE DISCONNECT");
     }
 
@@ -81,7 +82,7 @@ export class DockingSystem {
     this.feedbackTimer = Math.max(0, this.feedbackTimer - delta);
     if (this.status === "connected") {
       const metrics = measureRescueAlignment(player, receiver);
-      const limits = GAME_CONFIG.rescue;
+      const limits = this.limits;
       if (metrics.distance > limits.maxConnectedDistance
         || metrics.alignment > limits.maxConnectedAngle
         || metrics.relativeSpeed > limits.maxConnectedSpeed) {

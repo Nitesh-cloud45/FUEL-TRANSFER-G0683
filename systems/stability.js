@@ -8,8 +8,8 @@ export function measureRescueAlignment(player, receiver) {
     y: player.y + Math.sin(player.angle) * 32 * player.scale,
   };
   const receiverPort = {
-    x: receiver.x + Math.cos(receiver.angle) * 28 * receiver.scale,
-    y: receiver.y + Math.sin(receiver.angle) * 28 * receiver.scale,
+    x: receiver.x + Math.cos(receiver.angle) * 28 * receiver.scale * (receiver.portScale ?? 1),
+    y: receiver.y + Math.sin(receiver.angle) * 28 * receiver.scale * (receiver.portScale ?? 1),
   };
   const relativeSpeed = Math.hypot(player.vx - receiver.vx, player.vy - receiver.vy);
   const alignment = Math.abs(wrapAngle(player.angle - receiver.angle - Math.PI));
