@@ -438,6 +438,7 @@ export class Game {
       receiver.render(this.context);
       this.drawTargetLabel(receiver);
     }
+    this.context.globalAlpha = 1;
     this.player.render(this.context);
   }
 

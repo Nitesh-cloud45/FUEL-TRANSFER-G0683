@@ -3,7 +3,7 @@ export const LEVEL_5 = Object.freeze({
   name: "Homeward Signal",
   dockingScale: 0.3,
   receiver: Object.freeze({ name: "ATLAS-PRIME", x: 0.84, y: 0.49, angle: Math.PI, scale: 0.78 }),
-  player: Object.freeze({ x: 0.12, y: 0.78, angle: 0, scale: 1 }),
+  player: Object.freeze({ x: 0.14, y: 0.5, angle: 0, scale: 1 }),
   rescue: Object.freeze({
     sourceFuel: 115,
     sourceFuelCapacity: 115,
