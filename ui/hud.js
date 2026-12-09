@@ -26,9 +26,9 @@ export class FlightHud {
     const speed = Math.min(Math.hypot(player.vx, player.vy), GAME_CONFIG.physics.maxSpeed);
     this.speedValue.textContent = Math.round(speed).toString().padStart(3, "0");
     this.speedBar.style.width = `${(speed / GAME_CONFIG.physics.maxSpeed) * 100}%`;
-    this.sourceFuelValue.textContent = Math.ceil(player.fuel).toString();
+    this.sourceFuelValue.textContent = Math.round(player.fuel).toString();
     this.sourceFuelBar.style.width = `${player.fuel}%`;
-    this.receiverFuelValue.textContent = Math.ceil(receiver.fuel).toString();
+    this.receiverFuelValue.textContent = Math.round(receiver.fuel).toString();
     this.receiverFuelBar.style.width = `${receiver.fuel}%`;
     this.hullValue.textContent = `${Math.ceil(player.hull)}%`;
 
@@ -73,5 +73,11 @@ export class FlightHud {
     this.root.dataset.dockingState = docking.status;
     this.root.dataset.fuelDelivered = transfer.transferred.toFixed(2);
     this.root.dataset.elapsed = time.toFixed(2);
+    this.root.dataset.playerX = player.x.toFixed(1);
+    this.root.dataset.playerY = player.y.toFixed(1);
+    this.root.dataset.playerHeading = (player.angle * 57.3).toFixed(1);
+    this.root.dataset.receiverX = receiver.x.toFixed(1);
+    this.root.dataset.receiverY = receiver.y.toFixed(1);
+    this.root.dataset.collisions = game.collisions.toString();
   }
 }
