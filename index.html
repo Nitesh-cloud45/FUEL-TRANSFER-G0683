@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070d1d">
+    <meta name="description" content="Pilot the G0683 refuelling craft through a colourful deep-space flight test.">
+    <title>FUEL TRANSFER G0683</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <main class="game-shell" aria-label="Fuel Transfer G0683 game">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Fuel Transfer G0683 home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>G0683 <b>FLIGHT SYSTEMS</b></span>
+        </a>
+        <div class="topbar-status"><span class="status-dot"></span> DEEP SPACE · SECTOR 07</div>
+        <button id="pause-button" class="icon-button" type="button" aria-label="Pause game" title="Pause (P)" hidden>
+          <span></span><span></span>
+        </button>
+      </header>
+
+      <section class="viewport" aria-label="Space flight scene">
+        <canvas id="game-canvas" aria-label="Game scene. Use W A S D or the arrow keys to pilot."></canvas>
+        <div class="canvas-vignette" aria-hidden="true"></div>
+
+        <section id="start-screen" class="screen screen--start" aria-labelledby="game-title">
+          <div class="title-lockup">
+            <p class="eyebrow"><span class="eyebrow-line"></span> INTERSTELLAR FLIGHT PROGRAM <span class="eyebrow-line"></span></p>
+            <h1 id="game-title">FUEL <span>TRANSFER</span><em>G0683</em></h1>
+            <p class="title-copy">Pilot the refuelling craft. Hold your course.<br>Make every manoeuvre count.</p>
+          </div>
+          <div class="start-actions">
+            <button id="play-button" class="primary-button" type="button">
+              <span>Begin flight test</span><span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <p class="start-note"><span class="live-pip"></span> FLIGHT DECK READY</p>
+          </div>
+          <div class="menu-controls" aria-label="Flight controls">
+            <div class="control-item"><span class="key-cluster"><kbd>W</kbd><kbd>↑</kbd></span><span>THRUST</span></div>
+            <div class="control-item"><span class="key-cluster"><kbd>S</kbd><kbd>↓</kbd></span><span>REVERSE</span></div>
+            <div class="control-item"><span class="key-cluster"><kbd>A</kbd><kbd>D</kbd></span><span>ROTATE</span></div>
+            <div class="control-item"><span class="key-cluster"><kbd>SPACE</kbd></span><span>BRAKE</span></div>
+          </div>
+          <span class="screen-index">01 <i></i> 05</span>
+        </section>
+
+        <aside id="flight-hud" class="flight-hud" aria-live="polite" hidden>
+          <div class="hud-card hud-speed">
+            <span class="hud-label">VELOCITY</span>
+            <div class="speed-readout"><strong id="speed-value">000</strong><span>m/s</span></div>
+            <div class="speed-track"><span id="speed-bar"></span></div>
+          </div>
+          <div class="hud-card hud-objective">
+            <span class="hud-label"><i class="live-pip"></i> TRAINING FLIGHT</span>
+            <strong>MANUAL NAVIGATION</strong>
+            <span>Rendezvous target in visual range</span>
+          </div>
+          <div class="hud-center-mark" aria-hidden="true"><span></span></div>
+          <div class="hud-controls" aria-label="Controls"><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>
+        </aside>
+
+        <section id="pause-screen" class="screen screen--modal" aria-labelledby="pause-title" hidden>
+          <div class="modal-card">
+            <p class="eyebrow">FLIGHT COMPUTER</p>
+            <h2 id="pause-title">FLIGHT <span>PAUSED</span></h2>
+            <p>Systems are holding. Take a moment, pilot.</p>
+            <button id="resume-button" class="primary-button" type="button"><span>Resume flight</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+            <button id="menu-button" class="text-button" type="button">Return to launch deck</button>
+          </div>
+        </section>
+
+        <section id="result-screen" class="screen screen--modal" aria-labelledby="result-title" hidden>
+          <div class="modal-card">
+            <p class="eyebrow">FLIGHT COMPUTER</p>
+            <h2 id="result-title">MISSION <span>COMPLETE</span></h2>
+            <p id="result-copy">Flight test complete.</p>
+            <button id="retry-button" class="primary-button" type="button"><span>Fly again</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+            <button id="result-menu-button" class="text-button" type="button">Return to launch deck</button>
+          </div>
+        </section>
+
+        <div id="game-error" class="game-error" role="alert" hidden></div>
+      </section>
+
+      <footer class="bottombar">
+        <span><i class="footer-signal"></i> G0683 · NAVIGATION SIMULATOR</span>
+        <span class="footer-center">FLIGHT TEST 001 <b>—</b> OUTER RIM</span>
+        <span>BUILD <b>1.0.0</b></span>
+      </footer>
+    </main>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

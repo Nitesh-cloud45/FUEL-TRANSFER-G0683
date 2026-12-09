@@ -1,0 +1,9 @@
+@keyframes pip-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(102, 233, 195, 0.75); }
+  50% { opacity: 0.55; box-shadow: 0 0 3px rgba(102, 233, 195, 0.4); }
+}
+.live-pip, .status-dot { animation: pip-pulse 2.1s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

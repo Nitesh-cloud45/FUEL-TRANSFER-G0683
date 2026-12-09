@@ -1,0 +1,29 @@
+.flight-hud { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.hud-card { position: absolute; top: 22px; padding: 12px 14px; border: 1px solid rgba(133, 164, 220, 0.19); border-radius: 7px; background: rgba(9, 17, 36, 0.78); backdrop-filter: blur(8px); }
+.hud-speed { left: 22px; width: 142px; }
+.hud-label { display: flex; align-items: center; gap: 7px; color: #8496b4; font: 8px var(--mono); letter-spacing: 0.12em; }
+.speed-readout { display: flex; align-items: baseline; gap: 7px; margin-top: 5px; }
+.speed-readout strong { color: #eef6ff; font: 500 25px var(--mono); letter-spacing: -0.08em; }
+.speed-readout span { color: #97a8c4; font: 9px var(--mono); }
+.speed-track { height: 3px; margin-top: 8px; overflow: hidden; border-radius: 5px; background: rgba(130, 157, 202, 0.17); }
+.speed-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #62e2e8, #6794ff); transition: width 100ms linear; }
+.hud-objective { right: 22px; display: grid; gap: 6px; min-width: 225px; }
+.hud-objective strong { font: 10px var(--mono); letter-spacing: 0.05em; }
+.hud-objective > span:last-child { color: #899bb8; font-size: 10px; }
+.hud-center-mark { position: absolute; top: 50%; left: 50%; width: 19px; height: 19px; transform: translate(-50%, -50%); border: 1px solid rgba(121, 218, 241, 0.37); border-radius: 50%; }
+.hud-center-mark::before, .hud-center-mark::after, .hud-center-mark span { position: absolute; display: block; content: ""; background: rgba(121, 218, 241, 0.5); }
+.hud-center-mark::before { top: 8px; left: -5px; width: 27px; height: 1px; }
+.hud-center-mark::after { top: -5px; left: 8px; width: 1px; height: 27px; }
+.hud-center-mark span { top: 7px; left: 7px; width: 3px; height: 3px; border-radius: 50%; }
+.hud-controls { position: absolute; right: 22px; bottom: 20px; display: flex; align-items: center; gap: 8px; color: #91a1bb; font: 8px var(--mono); letter-spacing: 0.1em; }
+.hud-controls kbd { min-width: 18px; height: 18px; font-size: 8px; }
+.hud-controls > span { width: 1px; height: 12px; margin: 0 4px; background: rgba(149, 171, 209, 0.35); }
+
+@media (max-width: 600px) {
+  .hud-card { top: 12px; padding: 9px; }
+  .hud-speed { left: 10px; width: 112px; }
+  .hud-objective { right: 10px; min-width: 0; max-width: 145px; }
+  .hud-objective strong { font-size: 8px; }
+  .hud-objective > span:last-child { font-size: 8px; }
+  .hud-controls { right: 12px; bottom: 12px; }
+}
