@@ -1,6 +1,6 @@
 export const LEVEL_2 = Object.freeze({
   id: 2,
-  name: "Twin Beacon Run",
+  name: "Dual Rescue",
   dockingScale: 0.8,
   player: Object.freeze({ x: 0.13, y: 0.52, angle: 0, scale: 1 }),
   receivers: Object.freeze([

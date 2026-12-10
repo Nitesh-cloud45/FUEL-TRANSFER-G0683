@@ -1,7 +1,7 @@
 const GAMEPLAY_KEYS = new Set([
   "KeyW", "KeyA", "KeyS", "KeyD",
   "KeyF", "KeyQ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
-  "Space", "Escape", "KeyP", "KeyR", "KeyE",
+  "Space", "Escape", "KeyP", "KeyR", "KeyE", "KeyM",
 ]);
 
 export class InputController {

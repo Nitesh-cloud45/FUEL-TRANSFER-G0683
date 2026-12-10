@@ -1,19 +1,21 @@
 import { GameLoop } from "../core/gameLoop.js";
 import { InputController } from "../core/input.js";
 import { GameState } from "../core/gameState.js";
+import { Camera } from "../core/camera.js";
 import { resolveObstacleCollisions, resolveShipCollision } from "../core/collision.js";
 import { Obstacle } from "../entities/obstacle.js";
 import { ReceivingShip } from "../entities/receivingShip.js";
 import { FuelShip } from "../entities/fuelShip.js";
 import { LEVEL_1 } from "../levels/level1.js";
 import { GAME_CONFIG } from "./config.js";
-import { DockingSystem } from "../systems/docking.js";
+import { DockingSystem, getDockingReadiness } from "../systems/docking.js";
 import { FuelTransferSystem } from "../systems/fuelTransfer.js";
 import { ParticleSystem } from "../systems/particles.js";
 import { calculateRescueScore } from "../systems/scoring.js";
 import { SpaceEnvironment } from "../systems/spaceEnvironment.js";
 import { constrainToBounds } from "../systems/physics.js";
 import { measureRescueAlignment } from "../systems/stability.js";
+import { SoundEngine } from "../utils/audio.js";
 import { loadSettings } from "../utils/storage.js";
 
 export class Game {
@@ -24,10 +26,14 @@ export class Game {
     this.onUpdate = () => {};
     this.state = new GameState(GAME_CONFIG.states);
     this.input = new InputController();
+    this.camera = new Camera();
+    this.audio = new SoundEngine();
     this.environment = new SpaceEnvironment();
     this.particles = new ParticleSystem();
     this.level = LEVEL_1;
     this.settings = loadSettings();
+    this.audio.updateSettings(this.settings);
+    this.onToggleMute = null;
     this.rescueConfig = this.createRescueConfig(this.level);
     this.docking = new DockingSystem(this.rescueConfig);
     this.transfer = new FuelTransferSystem(this.rescueConfig);
@@ -36,6 +42,7 @@ export class Game {
     this.receiverIndex = 0;
     this.receiver = null;
     this.completedReceivers = 0;
+    this.gameOverReason = "hull";
     this.tutorialMode = false;
     this.tutorialRunId = 0;
     this.tutorialFlags = { rotated: false, thrust: false, brake: false };
@@ -45,6 +52,8 @@ export class Game {
     this.score = 0;
     this.width = 0;
     this.height = 0;
+    this.worldWidth = 0;
+    this.worldHeight = 0;
     this.player = new FuelShip({ x: 0, y: 0, scale: this.level.player.scale });
     this.loop = new GameLoop({
       update: (delta) => this.update(delta),
@@ -63,32 +72,34 @@ export class Game {
   resize() {
     const rect = this.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const previousWidth = this.width;
-    const previousHeight = this.height;
+    const previousWorldWidth = this.worldWidth || this.width;
+    const previousWorldHeight = this.worldHeight || this.height;
     const ratio = Math.min(window.devicePixelRatio || 1, GAME_CONFIG.canvas.maxDevicePixelRatio);
     this.width = rect.width;
     this.height = rect.height;
+    this.worldWidth = Math.max(this.width, 640);
+    this.worldHeight = Math.max(this.height, 400);
     this.canvas.width = Math.round(rect.width * ratio);
     this.canvas.height = Math.round(rect.height * ratio);
     this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
     const activeRun = this.state.current !== GAME_CONFIG.states.LOADING
       && this.state.current !== GAME_CONFIG.states.MENU;
-    if (!activeRun || previousWidth <= 0 || previousHeight <= 0) {
+    if (!activeRun || previousWorldWidth <= 0 || previousWorldHeight <= 0) {
       this.resetFlight();
       return;
     }
 
-    const scaleX = this.width / previousWidth;
-    const scaleY = this.height / previousHeight;
-    const scale = Math.min(this.width, this.height) / 520;
+    const scaleX = this.worldWidth / previousWorldWidth;
+    const scaleY = this.worldHeight / previousWorldHeight;
+    const scale = Math.min(this.worldWidth, this.worldHeight) / 520;
     this.player.x *= scaleX;
     this.player.y *= scaleY;
-    constrainToBounds(this.player, this.width, this.height, GAME_CONFIG.physics.boundaryMargin);
+    constrainToBounds(this.player, this.worldWidth, this.worldHeight, GAME_CONFIG.physics.boundaryMargin);
     for (const receiver of this.receivers) {
       receiver.x *= scaleX;
       receiver.y *= scaleY;
-      constrainToBounds(receiver, this.width, this.height, GAME_CONFIG.physics.boundaryMargin);
+      constrainToBounds(receiver, this.worldWidth, this.worldHeight, GAME_CONFIG.physics.boundaryMargin);
     }
     this.obstacles.forEach((obstacle, index) => {
       const source = this.level.obstacles[index];
@@ -97,7 +108,7 @@ export class Game {
       obstacle.x *= scaleX;
       obstacle.y *= scaleY;
       if (source) obstacle.radius = source.radius * scale;
-      obstacle.applyMotion({ width: this.width, height: this.height });
+      obstacle.applyMotion({ width: this.worldWidth, height: this.worldHeight });
     });
   }
 
@@ -106,8 +117,12 @@ export class Game {
     const dockingScale = level.dockingScale ?? 1;
     return {
       ...rescue,
-      maxDockDistance: Math.max(9, rescue.maxDockDistance * dockingScale),
+      maxDockDistance: Math.max(9.5, rescue.maxDockDistance * dockingScale),
       maxConnectedDistance: Math.max(15, rescue.maxConnectedDistance * dockingScale),
+      maxDockAngle: Math.max(0.17, rescue.maxDockAngle * (0.4 + 0.6 * dockingScale)),
+      maxDockSpeed: Math.max(20, Math.round(rescue.maxDockSpeed * (0.55 + 0.45 * dockingScale))),
+      maxConnectedAngle: Math.max(0.28, rescue.maxConnectedAngle * (0.5 + 0.5 * dockingScale)),
+      maxConnectedSpeed: Math.max(30, Math.round(rescue.maxConnectedSpeed * (0.6 + 0.4 * dockingScale))),
     };
   }
 
@@ -123,17 +138,24 @@ export class Game {
   }
 
   updateSettings(settings) {
+    const volume = Number(settings.volume);
     this.settings = {
       sensitivity: Math.max(0.5, Math.min(1.5, Number(settings.sensitivity) || 1)),
       reducedMotion: settings.reducedMotion === true,
+      volume: Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 0.7,
+      muted: settings.muted === true,
+      musicEnabled: settings.musicEnabled !== false,
     };
     this.environment.update(0, this.settings.reducedMotion);
+    this.audio.updateSettings(this.settings);
   }
 
   resetFlight() {
+    const worldW = this.worldWidth || this.width;
+    const worldH = this.worldHeight || this.height;
     const receiverConfigs = this.level.receivers ?? [this.level.receiver];
-    this.player.x = this.width * this.level.player.x;
-    this.player.y = this.height * this.level.player.y;
+    this.player.x = worldW * this.level.player.x;
+    this.player.y = worldH * this.level.player.y;
     this.player.vx = 0;
     this.player.vy = 0;
     this.player.angle = this.level.player.angle;
@@ -144,6 +166,7 @@ export class Game {
     this.player.fuel = this.rescueConfig.sourceFuel;
     this.player.hull = this.rescueConfig.hull;
     this.player.collisionCooldown = 0;
+    this.player.impactFlash = 0;
     this.receivers = receiverConfigs.map((config) => {
       const fuelCapacity = config.fuelCapacity ?? this.rescueConfig.receiverFuelCapacity;
       const fuel = config.fuel ?? this.rescueConfig.receiverFuel;
@@ -155,8 +178,8 @@ export class Game {
       );
       return new ReceivingShip({
         ...config,
-        x: this.width * config.x,
-        y: this.height * config.y,
+        x: worldW * config.x,
+        y: worldH * config.y,
         name: config.name ?? "ATLAS-04",
         portScale: this.level.dockingScale ?? 1,
         fuelCapacity,
@@ -168,6 +191,8 @@ export class Game {
     this.receiverIndex = 0;
     this.receiver = this.receivers[0] ?? null;
     this.completedReceivers = 0;
+    this.gameOverReason = "hull";
+    this.camera.reset();
     this.particles.particles.length = 0;
     this.particles.emissionCarry = 0;
     this.docking.reset();
@@ -177,16 +202,17 @@ export class Game {
     this.bestStability = 0;
     this.score = 0;
     this.tutorialFlags = { rotated: false, thrust: false, brake: false };
-    const bounds = { width: this.width, height: this.height };
-    const scale = Math.min(this.width, this.height) / 520;
+    const bounds = { width: worldW, height: worldH };
+    const scale = Math.min(worldW, worldH) / 520;
     this.obstacles = this.level.obstacles.map((obstacle) => new Obstacle({
       ...obstacle,
-      x: obstacle.x * this.width,
-      y: obstacle.y * this.height,
+      x: obstacle.x * worldW,
+      y: obstacle.y * worldH,
       radius: obstacle.radius * scale,
       bounds,
     }));
     this.updateTargetReceiver();
+    this.camera.update(1, this.player, this.receiver, this.width, this.height, worldW, worldH);
   }
 
   beginFlight(level = this.level, options = {}) {
@@ -265,6 +291,8 @@ export class Game {
       const target = this.docking.connectedReceiver ?? this.receiver;
       const result = this.docking.requestDisconnect(this.player, target);
       this.docking.showFeedback(result.message);
+      if (result.disconnecting) this.audio.playDisconnect();
+      else this.audio.playError();
       return;
     }
     if (this.docking.status === "disconnecting") return;
@@ -275,13 +303,22 @@ export class Game {
     ));
     if (nearbyRescued && this.receiver && !this.receiver.rescued) {
       this.docking.showFeedback(`${nearbyRescued.name} RESCUED · PROCEED TO ${this.receiver.name}`, 2.4);
+      this.audio.playError();
       return;
     }
-    this.docking.attemptConnection(this.player, this.receiver);
+    const result = this.docking.attemptConnection(this.player, this.receiver);
+    if (result.connected) this.audio.playConnect();
+    else this.audio.playError();
   }
 
   update(delta) {
     if (this.width <= 0 || this.height <= 0) return;
+    if (this.input.consumePressed("KeyM") && this.onToggleMute) {
+      this.onToggleMute();
+    }
+    const worldW = this.worldWidth || this.width;
+    const worldH = this.worldHeight || this.height;
+    const bounds = { width: worldW, height: worldH };
     const current = this.state.current;
     if (current === GAME_CONFIG.states.PLAYING) {
       if (this.input.consumePressed("Escape") || this.input.consumePressed("KeyP")) {
@@ -291,7 +328,6 @@ export class Game {
           this.resetFlight();
           this.tutorialStartAngle = this.player.angle;
         }
-        const bounds = { width: this.width, height: this.height };
         this.obstacles.forEach((obstacle) => obstacle.update(delta, bounds));
         const previousSpeed = Math.hypot(this.player.vx, this.player.vy);
         this.player.update(
@@ -313,14 +349,14 @@ export class Game {
           this.tutorialFlags.brake ||= previousSpeed > 8 && this.input.isDown("Space");
         }
         if (this.input.consumePressed("KeyQ")) this.fireFuelJet();
+        const scale = Math.min(worldW, worldH) / 520;
         const contacts = resolveObstacleCollisions(
           this.player,
           this.obstacles,
-          GAME_CONFIG.physics.shipRadius * Math.min(this.width, this.height) / 520,
+          GAME_CONFIG.physics.shipRadius * scale,
         );
         this.applyCollisionDamage(this.player, contacts, "Debris");
 
-        const scale = Math.min(this.width, this.height) / 520;
         for (const receiver of this.receivers) {
           receiver.update(delta, bounds);
           const receiverContacts = resolveObstacleCollisions(
@@ -367,6 +403,7 @@ export class Game {
           if (this.input.consumePressed("KeyE")) this.interact();
           const activeReceiver = this.docking.connectedReceiver ?? this.receiver;
           const dockingUpdate = this.docking.update(delta, this.player, activeReceiver);
+          if (dockingUpdate?.broke) this.audio.playError();
           if (dockingUpdate?.stability) {
             this.bestStability = Math.max(this.bestStability, dockingUpdate.stability.overall);
           }
@@ -392,15 +429,33 @@ export class Game {
                 stability: this.bestStability,
               });
               this.state.set(GAME_CONFIG.states.VICTORY);
+              this.audio.playVictory();
             } else {
               this.docking.reset();
               this.transfer.clearParticles();
               this.updateTargetReceiver();
               const rescuedName = dockingUpdate.receiver?.name ?? "SHIP";
               this.docking.showFeedback(`${rescuedName} RESCUED · NEXT: ${this.receiver.name}`, 3);
+              this.audio.playDisconnect();
+            }
+          } else if (
+            this.state.current === GAME_CONFIG.states.PLAYING
+            && this.player.fuel <= 0.001
+            && this.docking.status !== "disconnecting"
+          ) {
+            const allRescued = this.receivers.every((receiver) => receiver.rescued);
+            const speed = Math.hypot(this.player.vx, this.player.vy);
+            if (!allRescued && (this.transfer.state === "empty" || speed < 14)) {
+              this.gameOverReason = "fuel";
+              this.state.set(GAME_CONFIG.states.GAME_OVER);
+              this.audio.playDefeat();
             }
           }
         }
+        this.audio.update(delta, {
+          thrusting: this.player.enginePower > 0 || this.player.reversePower > 0,
+          transferring: this.transfer.active,
+        });
       }
     } else {
       this.player.updateAnimation(delta);
@@ -413,6 +468,7 @@ export class Game {
     if (current !== GAME_CONFIG.states.PLAYING) {
       for (const receiver of this.receivers) receiver.updateAnimation(delta);
     }
+    this.camera.update(delta, this.player, this.receiver, this.width, this.height, worldW, worldH);
     this.environment.update(delta, this.settings.reducedMotion);
     this.particles.update(delta);
     this.onUpdate(this);
@@ -420,13 +476,24 @@ export class Game {
 
   render() {
     if (this.width <= 0 || this.height <= 0) return;
-    const parallaxX = (this.player.x / this.width - 0.5) * 18;
-    const parallaxY = (this.player.y / this.height - 0.5) * 18;
+    const worldW = this.worldWidth || this.width;
+    const worldH = this.worldHeight || this.height;
+    const parallaxX = (this.player.x / worldW - 0.5) * 18;
+    const parallaxY = (this.player.y / worldH - 0.5) * 18;
     this.environment.render(this.context, this.width, this.height, parallaxX, parallaxY);
+
+    this.context.save();
+    this.context.translate(
+      Math.round(-this.camera.x + this.camera.shakeOffsetX),
+      Math.round(-this.camera.y + this.camera.shakeOffsetY),
+    );
     for (const obstacle of this.obstacles) {
       obstacle.render(this.context, obstacle.x, obstacle.y, 1);
     }
     const lineReceiver = this.docking.connectedReceiver ?? this.receiver;
+    if (lineReceiver && !lineReceiver.rescued && this.state.current === GAME_CONFIG.states.PLAYING) {
+      this.drawDockingIndicator(lineReceiver);
+    }
     this.renderFuelLine(lineReceiver);
     this.particles.render(this.context);
     if (lineReceiver) {
@@ -440,6 +507,44 @@ export class Game {
     }
     this.context.globalAlpha = 1;
     this.player.render(this.context);
+    this.context.restore();
+  }
+
+  drawDockingIndicator(receiver) {
+    const metrics = measureRescueAlignment(this.player, receiver);
+    const readiness = getDockingReadiness(metrics, this.rescueConfig);
+    const { receiverPort } = metrics;
+    const radius = this.rescueConfig.maxDockDistance;
+    const connected = this.docking.status === "connected" && this.docking.connectedReceiver === receiver;
+    const nearZone = metrics.distance <= radius * 2.5;
+    const context = this.context;
+
+    context.save();
+    context.translate(receiverPort.x, receiverPort.y);
+    context.strokeStyle = connected || readiness.ready
+      ? "rgba(102, 245, 201, 0.85)"
+      : nearZone
+        ? "rgba(255, 195, 118, 0.72)"
+        : "rgba(110, 232, 255, 0.44)";
+    context.lineWidth = connected || readiness.ready ? 2 : 1.3;
+    if (!connected && !readiness.ready) context.setLineDash([4, 4]);
+    context.beginPath();
+    context.arc(0, 0, radius, 0, Math.PI * 2);
+    context.stroke();
+    context.setLineDash([]);
+
+    const approachAngle = receiver.angle;
+    context.rotate(approachAngle);
+    context.fillStyle = readiness.ready || connected
+      ? "rgba(102, 245, 201, 0.9)"
+      : "rgba(118, 232, 255, 0.65)";
+    context.beginPath();
+    context.moveTo(radius + 6, 0);
+    context.lineTo(radius + 1, -4);
+    context.lineTo(radius + 1, 4);
+    context.closePath();
+    context.fill();
+    context.restore();
   }
 
   renderFuelLine(receiver = this.receiver) {
@@ -517,56 +622,100 @@ export class Game {
     const { fuelJetCost, fuelJetRange, fuelJetCone } = GAME_CONFIG.physics;
     if (this.player.fuel < fuelJetCost) {
       this.docking.showFeedback("FUEL JET UNAVAILABLE · SUPPLY LOW");
+      this.audio.playError();
       return;
     }
     const exhaustAngle = this.player.angle + Math.PI;
     let target = null;
     let targetDistance = Infinity;
+    let aheadTarget = false;
     for (const obstacle of this.obstacles) {
       if (!obstacle.destructible || obstacle.destroyed) continue;
       const dx = obstacle.x - this.player.x;
       const dy = obstacle.y - this.player.y;
       const distance = Math.hypot(dx, dy);
       const bearing = Math.atan2(dy, dx);
-      const difference = Math.abs(Math.atan2(
+      const rearDiff = Math.abs(Math.atan2(
         Math.sin(bearing - exhaustAngle),
         Math.cos(bearing - exhaustAngle),
       ));
+      const frontDiff = Math.abs(Math.atan2(
+        Math.sin(bearing - this.player.angle),
+        Math.cos(bearing - this.player.angle),
+      ));
+      if (distance <= fuelJetRange + obstacle.radius && frontDiff <= fuelJetCone) {
+        aheadTarget = true;
+      }
       if (distance > fuelJetRange + obstacle.radius
-        || distance < obstacle.radius + GAME_CONFIG.physics.shipRadius
-        || difference > fuelJetCone
+        || distance < obstacle.radius + GAME_CONFIG.physics.shipRadius * 0.7
+        || rearDiff > fuelJetCone
         || distance >= targetDistance) continue;
       target = obstacle;
       targetDistance = distance;
     }
     if (!target) {
-      this.docking.showFeedback("AIM THE EXHAUST AT CRACKED DEBRIS");
+      this.particles.emitFuelJet(this.player);
+      this.audio.playFuelJet(false);
+      this.docking.showFeedback(
+        aheadTarget ? "TURN AROUND · AIM EXHAUST AT CRACKED DEBRIS" : "AIM EXHAUST AT CRACKED DEBRIS",
+      );
       return;
     }
     this.player.fuel = Math.max(0, this.player.fuel - fuelJetCost);
     const destroyed = target.takeFuelJetImpact();
+    this.particles.emitFuelJet(this.player, target);
+    const angleToTarget = Math.atan2(target.y - this.player.y, target.x - this.player.x);
+    this.particles.emitImpactSparks(target.x, target.y, -Math.cos(angleToTarget), -Math.sin(angleToTarget), 10, 188);
+    if (destroyed) {
+      this.particles.emitExplosion(target.x, target.y, 32);
+      this.camera.triggerShake(4.5, 0.16);
+    }
+    this.audio.playFuelJet(destroyed);
+    const remainingPct = Math.round((target.health / target.maxHealth) * 100);
     this.docking.showFeedback(
-      destroyed ? "DEBRIS SHATTERED · ROUTE CLEARED" : `FUEL JET IMPACT · ${target.health} HITS TO CLEAR`,
+      destroyed ? "DEBRIS SHATTERED · ROUTE CLEARED" : `FUEL JET IMPACT · ${remainingPct}% INTEGRITY`,
     );
   }
 
   applyCollisionDamage(ship, contacts, source) {
+    const threshold = GAME_CONFIG.physics.collisionDamageThreshold ?? 42;
     for (const contact of contacts) {
-      if (contact.impactSpeed < 82 || ship.collisionCooldown > 0) continue;
-      const damage = Math.min(42, Math.round((contact.impactSpeed - 65) * 0.22));
+      if (contact.impactSpeed >= 18) {
+        const sx = contact.contactX ?? ship.x;
+        const sy = contact.contactY ?? ship.y;
+        this.particles.emitImpactSparks(sx, sy, contact.normalX ?? 0, contact.normalY ?? -1, 8, 28);
+      }
+      if (contact.impactSpeed < threshold || ship.collisionCooldown > 0) continue;
+      const damage = Math.min(28, Math.max(5, Math.round((contact.impactSpeed - 34) * 0.22)));
       ship.hull = Math.max(0, ship.hull - damage);
       ship.collisionCooldown = 1;
+      ship.impactFlash = 0.25;
       this.collisions += 1;
+      this.camera.triggerShake(6, 0.2);
+      this.particles.emitImpactSparks(
+        contact.contactX ?? ship.x,
+        contact.contactY ?? ship.y,
+        contact.normalX ?? 0,
+        contact.normalY ?? -1,
+        14,
+        18,
+      );
+      this.audio.playCollision(true);
       this.docking.showFeedback(
         `${source} impact · ${ship.name} hull ${Math.ceil(ship.hull)}%`,
       );
-      if (ship.hull <= 0) this.state.set(GAME_CONFIG.states.GAME_OVER);
+      if (ship.hull <= 0) {
+        this.gameOverReason = "hull";
+        this.state.set(GAME_CONFIG.states.GAME_OVER);
+        this.audio.playDefeat();
+      }
     }
   }
 
   destroy() {
     this.loop.stop();
     this.input.destroy();
+    this.audio.destroy();
     window.removeEventListener("resize", this.onResize);
   }
 }

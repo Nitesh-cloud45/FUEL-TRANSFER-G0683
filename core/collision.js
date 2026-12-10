@@ -23,7 +23,14 @@ export function resolveObstacleCollisions(ship, obstacles, shipRadius) {
       ship.vx += (1 + restitution) * impactSpeed * normalX;
       ship.vy += (1 + restitution) * impactSpeed * normalY;
     }
-    contacts.push({ obstacle, impactSpeed });
+    contacts.push({
+      obstacle,
+      impactSpeed,
+      normalX,
+      normalY,
+      contactX: obstacle.x + normalX * obstacle.radius,
+      contactY: obstacle.y + normalY * obstacle.radius,
+    });
   }
   return contacts;
 }
@@ -53,7 +60,13 @@ export function resolveShipCollision(first, second, firstRadius, secondRadius) {
     second.vx -= impulse * normalX;
     second.vy -= impulse * normalY;
   }
-  return { impactSpeed };
+  return {
+    impactSpeed,
+    normalX,
+    normalY,
+    contactX: second.x + normalX * secondRadius,
+    contactY: second.y + normalY * secondRadius,
+  };
 }
 
 export function distanceBetween(first, second) {
