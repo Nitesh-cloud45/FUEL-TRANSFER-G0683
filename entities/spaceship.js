@@ -27,12 +27,14 @@ export class SpaceShip {
     this.portScale = portScale;
     this.hull = role === "receiver" ? 100 : 100;
     this.collisionCooldown = 0;
+    this.impactFlash = 0;
   }
 
   updateAnimation(delta, enginePower = 0, reversePower = 0) {
     this.time += delta;
     this.enginePower = enginePower;
     this.reversePower = reversePower;
+    this.impactFlash = Math.max(0, this.impactFlash - delta);
   }
 
   render(context) {
@@ -162,9 +164,10 @@ export class SpaceShip {
     context.fillRect(-28, -4, 5, 8);
 
     if (receiving) {
+      const visualPortScale = Math.max(0.58, this.portScale);
       context.save();
       context.translate(28 * this.portScale, 0);
-      context.scale(this.portScale, this.portScale);
+      context.scale(visualPortScale, visualPortScale);
       context.shadowBlur = 12;
       context.shadowColor = "#79f2ff";
       context.fillStyle = "#173f5d";
@@ -185,6 +188,14 @@ export class SpaceShip {
       context.arc(0, 0, 8.5, 0, Math.PI * 2);
       context.stroke();
       context.restore();
+    }
+    if (this.impactFlash > 0) {
+      context.globalAlpha = Math.min(0.65, this.impactFlash / 0.28);
+      context.fillStyle = "#ff9d87";
+      context.beginPath();
+      context.ellipse(0, 0, 30, 14, 0, 0, Math.PI * 2);
+      context.fill();
+      context.globalAlpha = 1;
     }
     context.restore();
   }

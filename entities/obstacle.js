@@ -59,9 +59,11 @@ export class Obstacle {
 
   takeFuelJetImpact() {
     if (!this.destructible || this.destroyed) return false;
-    this.health = Math.max(0, this.health - 1);
+    const damage = this.maxHealth * 0.25;
+    this.health = Math.max(0, Number((this.health - damage).toFixed(4)));
     this.impactFlash = 0.28;
-    this.destroyed = this.health === 0;
+    this.destroyed = this.health <= 0.0001;
+    if (this.destroyed) this.health = 0;
     return this.destroyed;
   }
 
@@ -70,6 +72,7 @@ export class Obstacle {
     const radius = this.radius * scale;
     context.save();
     context.translate(x, y);
+    context.save();
     context.rotate(this.rotation);
     if (this.type === "debris") this.drawDebris(context, radius);
     else this.drawAsteroid(context, radius);
@@ -80,18 +83,28 @@ export class Obstacle {
       context.arc(0, 0, radius * 0.72, 0, Math.PI * 2);
       context.fill();
     }
+    context.restore();
     if (this.destructible) this.drawHealth(context, radius);
     context.restore();
   }
 
   drawHealth(context, radius) {
-    const width = Math.max(20, radius * 1.7);
+    const ratio = this.maxHealth > 0 ? Math.max(0, Math.min(1, this.health / this.maxHealth)) : 0;
+    const width = Math.max(28, radius * 1.9);
     const left = -width / 2;
-    const top = -radius - 9;
-    context.fillStyle = "rgba(5, 11, 24, 0.86)";
-    context.fillRect(left, top, width, 3);
-    context.fillStyle = this.health <= 1 ? "#ff8c77" : "#75eff0";
-    context.fillRect(left, top, width * (this.health / this.maxHealth), 3);
+    const top = -radius - 13;
+    context.fillStyle = "rgba(5, 11, 24, 0.9)";
+    context.fillRect(left - 1, top - 1, width + 2, 6);
+    context.fillStyle = ratio <= 0.26 ? "#ff7b6b" : ratio <= 0.51 ? "#ffca6e" : "#75eff0";
+    context.fillRect(left, top, width * ratio, 4);
+    context.fillStyle = "rgba(5, 11, 24, 0.75)";
+    for (let segment = 1; segment < 4; segment += 1) {
+      context.fillRect(left + (width * segment) / 4 - 0.5, top, 1, 4);
+    }
+    context.font = "8px 'DM Mono', Consolas, monospace";
+    context.textAlign = "center";
+    context.fillStyle = "#d9f8ff";
+    context.fillText(`${Math.round(ratio * 100)}%`, 0, top - 3);
   }
 
   drawAsteroid(context, radius) {

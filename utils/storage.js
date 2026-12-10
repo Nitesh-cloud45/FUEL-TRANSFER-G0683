@@ -73,16 +73,24 @@ export function saveProgress(progress) {
 export function loadSettings() {
   const saved = read(SETTINGS_KEY, {});
   const sensitivity = Number(saved?.sensitivity);
+  const volume = Number(saved?.volume);
   return {
     sensitivity: Number.isFinite(sensitivity) ? Math.max(0.5, Math.min(1.5, sensitivity)) : 1,
     reducedMotion: saved?.reducedMotion === true,
+    volume: Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 0.7,
+    muted: saved?.muted === true,
+    musicEnabled: saved?.musicEnabled !== false,
   };
 }
 
 export function saveSettings(settings) {
   const sensitivity = Number(settings.sensitivity);
+  const volume = Number(settings.volume);
   return write(SETTINGS_KEY, {
     sensitivity: Number.isFinite(sensitivity) ? Math.max(0.5, Math.min(1.5, sensitivity)) : 1,
     reducedMotion: settings.reducedMotion === true,
+    volume: Number.isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 0.7,
+    muted: settings.muted === true,
+    musicEnabled: settings.musicEnabled !== false,
   });
 }

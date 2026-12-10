@@ -36,6 +36,69 @@ export class ParticleSystem {
     }
   }
 
+  emitImpactSparks(x, y, normalX = 0, normalY = -1, count = 12, hue = 24) {
+    const baseAngle = Math.atan2(normalY, normalX);
+    for (let index = 0; index < count; index += 1) {
+      if (this.particles.length >= GAME_CONFIG.effects.particleLimit) this.particles.shift();
+      const angle = baseAngle + (Math.random() - 0.5) * 2.2;
+      const speed = 55 + Math.random() * 120;
+      const life = 0.25 + Math.random() * 0.25;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life,
+        maxLife: life,
+        size: 1.4 + Math.random() * 2.2,
+        hue: Math.random() > 0.35 ? hue : 44,
+      });
+    }
+  }
+
+  emitFuelJet(ship, target = null) {
+    const exhaustAngle = ship.angle + Math.PI;
+    const originX = ship.x + Math.cos(exhaustAngle) * 26 * ship.scale;
+    const originY = ship.y + Math.sin(exhaustAngle) * 26 * ship.scale;
+    const targetDistance = target ? Math.hypot(target.x - originX, target.y - originY) : 115;
+    for (let index = 0; index < 22; index += 1) {
+      if (this.particles.length >= GAME_CONFIG.effects.particleLimit) this.particles.shift();
+      const spread = (Math.random() - 0.5) * 0.24;
+      const angle = exhaustAngle + spread;
+      const speed = Math.max(140, targetDistance * 2.4) + Math.random() * 90;
+      const life = 0.26 + Math.random() * 0.18;
+      this.particles.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life,
+        maxLife: life,
+        size: 1.8 + Math.random() * 2.6,
+        hue: Math.random() > 0.3 ? 186 : 162,
+      });
+    }
+  }
+
+  emitExplosion(x, y, hue = 32) {
+    for (let index = 0; index < 26; index += 1) {
+      if (this.particles.length >= GAME_CONFIG.effects.particleLimit) this.particles.shift();
+      const angle = (index / 26) * Math.PI * 2 + (Math.random() - 0.5) * 0.3;
+      const speed = 45 + Math.random() * 145;
+      const life = 0.35 + Math.random() * 0.35;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life,
+        maxLife: life,
+        size: 2.0 + Math.random() * 3.0,
+        hue: Math.random() > 0.45 ? hue : 188,
+      });
+    }
+  }
+
   update(delta) {
     for (let index = this.particles.length - 1; index >= 0; index -= 1) {
       const particle = this.particles[index];
