@@ -23,6 +23,9 @@ function initialize() {
   const game = new Game(canvas, context, showError);
   const menu = new MainMenu(game, hud);
   const tutorial = new TutorialGuide(document.querySelector("#tutorial-guide"), game);
+  const unlockAudio = () => game.audio.unlock();
+  window.addEventListener("pointerdown", unlockAudio);
+  window.addEventListener("keydown", unlockAudio);
   document.querySelector("#connect-button").addEventListener("click", () => game.interact());
   game.onUpdate = (activeGame) => {
     if (game.state.current === GAME_CONFIG.states.PLAYING) {

@@ -55,6 +55,7 @@
 #game-canvas { display: block; width: 100%; height: 100%; }
 .canvas-vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 100px rgba(4, 8, 20, 0.45); }
 
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
 .icon-button {
   width: 35px;
   height: 35px;
@@ -65,8 +66,11 @@
   border: 1px solid rgba(133, 158, 203, 0.24);
   border-radius: 7px;
   background: rgba(27, 39, 67, 0.65);
+  color: #c9d7ed;
   cursor: pointer;
 }
+.icon-button--text { width: auto; padding: 0 10px; font: 8px var(--mono); letter-spacing: 0.08em; }
+.icon-button--muted { color: #ff9f86; border-color: rgba(255, 134, 108, 0.42); }
 .icon-button span { width: 3px; height: 12px; border-radius: 2px; background: #c9d7ed; }
 .icon-button:hover { border-color: var(--cyan); }
 

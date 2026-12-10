@@ -18,6 +18,7 @@ export class FlightHud {
     this.receiverWarningPip = root.querySelector("#receiver-warning-pip");
     this.receiverFuelLabel = root.querySelector("#receiver-fuel-label");
     this.hullValue = root.querySelector("#hull-value");
+    this.receiverHullValue = root.querySelector("#receiver-hull-value");
     this.distanceValue = root.querySelector("#dock-distance");
     this.alignmentValue = root.querySelector("#dock-alignment");
     this.relativeSpeedValue = root.querySelector("#dock-speed");
@@ -60,6 +61,9 @@ export class FlightHud {
         ? `${receiver.name} · CRITICAL`
         : receiverFuelPercent <= 50 ? `${receiver.name} · LOW FUEL` : `${receiver.name} · READY`;
     this.hullValue.textContent = `${Math.ceil(player.hull)}%`;
+    if (this.receiverHullValue) {
+      this.receiverHullValue.textContent = `${Math.ceil(receiver.hull)}%`;
+    }
 
     const metrics = measureRescueAlignment(player, receiver);
     const alignment = Math.round(metrics.alignment * 57.3);
@@ -148,6 +152,10 @@ export class FlightHud {
     this.root.dataset.destructibleObstacles = game.obstacles.filter((obstacle) => obstacle.destructible && !obstacle.destroyed).length.toString();
     this.root.dataset.dockingScale = (game.level.dockingScale ?? 1).toString();
     this.root.dataset.completedReceivers = game.completedReceivers.toString();
+    this.root.dataset.playerFuel = player.fuel.toFixed(2);
+    this.root.dataset.playerHull = Math.ceil(player.hull).toString();
+    this.root.dataset.receiverHull = Math.ceil(receiver.hull).toString();
+    this.root.dataset.muted = game.settings.muted ? "true" : "false";
     if (this.fuelJetControl) {
       this.fuelJetControl.hidden = !game.obstacles.some((obstacle) => obstacle.destructible && !obstacle.destroyed);
     }

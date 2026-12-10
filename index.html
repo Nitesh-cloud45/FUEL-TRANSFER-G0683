@@ -17,9 +17,14 @@
           <span>G0683 <b>FLIGHT SYSTEMS</b></span>
         </a>
         <div class="topbar-status"><span class="status-dot"></span> RESCUE DISTRESS · SECTOR 07</div>
-        <button id="pause-button" class="icon-button" type="button" aria-label="Pause game" title="Pause (P)" hidden>
-          <span></span><span></span>
-        </button>
+        <div class="topbar-actions">
+          <button id="mute-button" class="icon-button icon-button--text" type="button" aria-label="Mute audio" aria-pressed="false" title="Mute / Unmute (M)">
+            SFX ON
+          </button>
+          <button id="pause-button" class="icon-button" type="button" aria-label="Pause game" title="Pause (P)" hidden>
+            <span></span><span></span>
+          </button>
+        </div>
       </header>
 
       <section class="viewport" aria-label="Space flight scene">
@@ -83,6 +88,18 @@
               <span>Turn sensitivity <output id="sensitivity-value" for="sensitivity-setting">100%</output></span>
               <input id="sensitivity-setting" type="range" min="50" max="150" step="5" value="100">
             </label>
+            <label class="setting-row" for="volume-setting">
+              <span>Master volume <output id="volume-value" for="volume-setting">70%</output></span>
+              <input id="volume-setting" type="range" min="0" max="100" step="5" value="70">
+            </label>
+            <label class="setting-row setting-row--toggle" for="mute-setting">
+              <span>Mute all audio</span>
+              <input id="mute-setting" type="checkbox">
+            </label>
+            <label class="setting-row setting-row--toggle" for="music-setting">
+              <span>Ambient space music</span>
+              <input id="music-setting" type="checkbox" checked>
+            </label>
             <label class="setting-row setting-row--toggle" for="reduced-motion-setting">
               <span>Reduce background motion</span>
               <input id="reduced-motion-setting" type="checkbox">
@@ -138,9 +155,10 @@
                 <span id="receiver-fuel-bar"></span>
               </div>
               <span id="fuel-required" class="fuel-requirement">60 u TO RESCUE</span>
+              <span class="hull-readout">HULL <b id="receiver-hull-value">100%</b></span>
             </section>
           </div>
-          <div class="hud-controls" aria-label="Controls"><kbd>E</kbd> CONNECT <span></span><kbd>F</kbd> TRANSFER <span></span><span id="fuel-jet-control" hidden><kbd>Q</kbd> JET</span><span></span><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>
+          <div class="hud-controls" aria-label="Controls"><kbd>E</kbd> CONNECT <span></span><kbd>F</kbd> TRANSFER <span></span><span id="fuel-jet-control" hidden><kbd>Q</kbd> JET</span><span></span><kbd>M</kbd> MUTE <span></span><kbd>P</kbd> PAUSE <span></span><kbd>R</kbd> RESET</div>
         </aside>
 
         <aside id="tutorial-guide" class="tutorial-guide" aria-live="polite" hidden>
