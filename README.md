@@ -15,7 +15,9 @@ A modular HTML5 Canvas orbital rescue game. Pilot **G0683** through asteroid and
 
 ## Run locally
 
-Serve this folder over HTTP (ES modules do not run reliably from `file://`). From the project directory, run:
+In VS Code, press **F5** and choose **Launch Chrome against localhost**. The launch profile starts the local Python HTTP server on port `8080` before opening the game.
+
+Alternatively, serve this folder over HTTP (ES modules do not run reliably from `file://`). From the project directory, run:
 
 ```powershell
 python -m http.server 8000
