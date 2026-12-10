@@ -12,7 +12,8 @@ Controls are active after selecting **Begin rescue**. The first mission starts w
 | E | Connect when ready, or safely disconnect while connected |
 | Hold F | Transfer fuel through the connected line |
 | Release F | Pause fuel transfer; delivered fuel remains transferred |
-| Q | Fire a fuel jet at nearby cracked debris (Levels 3–4) |
+| Q | Fire a fuel jet at nearby cracked debris (Levels 3–5, 25% health per hit) |
+| M | Mute or unmute sound effects and music |
 | P / Escape | Pause or resume |
 | R | Reset the current flight position and velocity |
 

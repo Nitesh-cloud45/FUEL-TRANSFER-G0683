@@ -32,4 +32,13 @@
 - Added persistent turn-sensitivity and reduced-background-motion settings with guarded local storage access.
 - Added the Level 2 twin-receiver rescue and smoothly moving asteroid/debris hazards.
 - Added progressive docking port scales from 100% to 30% and destructible obstacles for Levels 3–4; four separate Q-key fuel-jet impacts clear each target.
-- Documented campaign navigation, persistence, tutorial/settings, and fuel-jet controls. Batch 4 has not started.
+- Documented campaign navigation, persistence, tutorial/settings, and fuel-jet controls.
+
+## Batch 4 & Batch 5 — Final Polish, Balance, and Release (Phases 13–20)
+
+- Fixed Level 2 twin-receiver independent targeting, per-receiver fuel/progress state, smooth moving hazards without frame-1 teleportation, and HUD clearance.
+- Fixed player spacecraft spawn visibility behind the bottom-left HUD in Levels 1 and 5 and compacted HUD readouts so central gameplay remains unobstructed across viewport sizes.
+- Finalized the five-level campaign (`Orbital Training`, `Dual Rescue`, `Asteroid Run`, `Critical Operations`, `Final Orbital Crisis`) with progressive docking tolerances (`100%`, `80%`, `55%`, `35%`, `20%`), visual docking capture rings, and unobstructed Level 4 twin receivers.
+- Responsive collision damage (`impactSpeed >= 42`), relative-velocity hazard impacts, impact sparks, ship flash, camera shake, out-of-fuel defeat detection, and upright 25%-segmented destructible obstacle health bars (`4` hits to shatter).
+- Added Web Audio synthesized sound effects, optional ambient space music, persistent master volume/mute settings, and a topbar/keyboard (`M`) mute toggle.
+- Verified all 5 levels, docking progression, Q-jet destruction, audio/mute settings, responsive viewports, and zero browser console errors in headless Chrome.

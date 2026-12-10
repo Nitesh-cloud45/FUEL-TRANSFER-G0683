@@ -23,19 +23,10 @@ The campaign is planned as five playable rescue levels delivered in five develop
 11. Five configured rescue routes, including Level 2's twin receivers and moving hazards.
 12. Progressively smaller docking ports, plus four-hit destructible obstacles in Levels 3–4.
 
-## Batch 4 — final campaign content and presentation (phases 13–16)
+## Batch 4 & 5 — final campaign polish and release (phases 13–20) — complete
 
-13. Level 5 route and rescue objective.
-14. Campaign scoring, persistence, and completion summaries.
-15. Audio and polished transfer/collision feedback.
-16. Responsive layout and accessibility pass across devices.
-
-## Batch 5 — release hardening (phases 17–20)
-
-17. Browser regression tests for rescue, docking, transfer, and campaign state.
-18. Difficulty, balance, and failure/retry tuning.
-19. Final UI, graphics, and compatibility pass.
-20. Release validation and documentation.
+13–16. Level 2 twin-receiver reliability, player spawn & HUD visibility fixes, progressive docking rings, and responsive layout across screen sizes.
+17–20. Complete five-level campaign (`Orbital Training`, `Dual Rescue`, `Asteroid Run`, `Critical Operations`, `Final Orbital Crisis`), collision & 25%-step destructible obstacle feedback, Web Audio SFX/ambient music with volume/mute controls, Chrome E2E verification, and release documentation.
 
 ### Campaign milestone
 
