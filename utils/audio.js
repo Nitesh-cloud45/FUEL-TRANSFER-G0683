@@ -4,11 +4,14 @@ export class SoundEngine {
     this.masterGain = null;
     this.musicGain = null;
     this.musicNodes = [];
+    this.engineNodes = [];
+    this.engineGain = null;
+    this.gameplayActive = false;
     this.volume = 0.7;
     this.muted = false;
     this.musicEnabled = true;
     this.transferCooldown = 0;
-    this.thrustCooldown = 0;
+    this.maneuverCooldown = 0;
   }
 
   ensureContext() {
@@ -22,8 +25,9 @@ export class SoundEngine {
       this.musicGain.connect(this.masterGain);
       this.masterGain.connect(this.context.destination);
       this.applySettings();
-    } catch {
+    } catch (error) {
       this.context = null;
+      console.warn("Web Audio is unavailable; gameplay will continue without sound.", error);
     }
     return this.context;
   }
@@ -32,19 +36,34 @@ export class SoundEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
     if (ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
+      ctx.resume().then(() => {
+        if (this.gameplayActive) this.startAmbient();
+      }).catch((error) => {
+        console.warn("Audio playback could not be resumed.", error);
+      });
     }
-    if (this.musicEnabled && !this.muted && this.musicNodes.length === 0) {
-      this.startAmbient();
+    if (ctx.state === "running" && this.gameplayActive) this.startAmbient();
+  }
+
+  setGameState(state) {
+    this.gameplayActive = state === "playing";
+    if (!this.gameplayActive) {
+      this.stopEngine();
+      this.stopAmbient();
+      this.transferCooldown = 0;
+      return;
     }
+    this.unlock();
   }
 
   updateSettings({ volume = 0.7, muted = false, musicEnabled = true } = {}) {
-    this.volume = Math.max(0, Math.min(1, Number(volume) || 0));
+    const parsedVolume = Number(volume);
+    this.volume = Number.isFinite(parsedVolume) ? Math.max(0, Math.min(1, parsedVolume)) : 0.7;
     this.muted = muted === true;
     this.musicEnabled = musicEnabled !== false;
     this.applySettings();
-    if (this.context && this.musicEnabled && !this.muted && this.musicNodes.length === 0) {
+    if (this.context && this.gameplayActive && this.musicEnabled && !this.muted
+      && this.context.state === "running" && this.musicNodes.length === 0) {
       this.startAmbient();
     }
   }
@@ -54,11 +73,14 @@ export class SoundEngine {
     const now = this.context.currentTime;
     const effective = this.muted ? 0 : this.volume;
     this.masterGain.gain.setTargetAtTime(effective, now, 0.03);
-    this.musicGain.gain.setTargetAtTime(this.musicEnabled && !this.muted ? 0.14 : 0, now, 0.08);
+    const musicActive = this.gameplayActive && this.musicEnabled && !this.muted;
+    this.musicGain.gain.setTargetAtTime(musicActive ? 0.14 : 0, now, 0.08);
+    if (!musicActive) this.stopAmbient();
   }
 
   startAmbient() {
-    if (!this.context || !this.musicGain || this.musicNodes.length > 0) return;
+    if (!this.context || this.context.state !== "running" || !this.musicGain
+      || !this.gameplayActive || !this.musicEnabled || this.muted || this.musicNodes.length > 0) return;
     const freqs = [110, 164.81, 220];
     for (const freq of freqs) {
       const osc = this.context.createOscillator();
@@ -73,8 +95,47 @@ export class SoundEngine {
       filter.connect(gain);
       gain.connect(this.musicGain);
       osc.start();
-      this.musicNodes.push(osc);
+      this.musicNodes.push({ osc, gain });
     }
+  }
+
+  stopAmbient() {
+    if (!this.context || this.musicNodes.length === 0) return;
+    const stopAt = this.context.currentTime + 0.12;
+    for (const { osc, gain } of this.musicNodes) {
+      gain.gain.cancelScheduledValues(this.context.currentTime);
+      gain.gain.setTargetAtTime(0, this.context.currentTime, 0.025);
+      osc.stop(stopAt);
+    }
+    this.musicNodes.length = 0;
+  }
+
+  startEngine() {
+    if (!this.context || this.context.state !== "running" || this.engineNodes.length > 0) return;
+    const filter = this.context.createBiquadFilter();
+    this.engineGain = this.context.createGain();
+    filter.type = "lowpass";
+    filter.frequency.value = 420;
+    this.engineGain.gain.value = 0.0001;
+    filter.connect(this.engineGain);
+    this.engineGain.connect(this.masterGain);
+    for (const [type, frequency] of [["sawtooth", 74], ["triangle", 112]]) {
+      const osc = this.context.createOscillator();
+      osc.type = type;
+      osc.frequency.value = frequency;
+      osc.connect(filter);
+      osc.start();
+      this.engineNodes.push(osc);
+    }
+  }
+
+  stopEngine() {
+    if (!this.context || this.engineNodes.length === 0) return;
+    const stopAt = this.context.currentTime + 0.12;
+    this.engineGain.gain.setTargetAtTime(0.0001, this.context.currentTime, 0.025);
+    for (const osc of this.engineNodes) osc.stop(stopAt);
+    this.engineNodes.length = 0;
+    this.engineGain = null;
   }
 
   tone({ freq = 440, endFreq = freq, type = "sine", duration = 0.14, gain = 0.15, delay = 0 } = {}) {
@@ -98,16 +159,35 @@ export class SoundEngine {
     osc.stop(start + duration + 0.02);
   }
 
-  update(delta, { thrusting = false, transferring = false } = {}) {
+  update(delta, {
+    thrusting = false,
+    reversing = false,
+    transferring = false,
+    maneuvering = false,
+  } = {}) {
+    if (!this.gameplayActive) return;
     this.transferCooldown = Math.max(0, this.transferCooldown - delta);
-    this.thrustCooldown = Math.max(0, this.thrustCooldown - delta);
-    if (thrusting && this.thrustCooldown === 0) {
-      this.tone({ freq: 92, endFreq: 72, type: "triangle", duration: 0.09, gain: 0.045 });
-      this.thrustCooldown = 0.08;
+    this.maneuverCooldown = Math.max(0, this.maneuverCooldown - delta);
+    if (thrusting || reversing) {
+      this.startEngine();
+      if (this.engineGain) {
+        const now = this.context.currentTime;
+        const baseFrequency = reversing ? 58 : 78;
+        for (const [index, osc] of this.engineNodes.entries()) {
+          osc.frequency.setTargetAtTime(baseFrequency + index * 38, now, 0.06);
+        }
+        this.engineGain.gain.setTargetAtTime(reversing ? 0.045 : 0.065, now, 0.045);
+      }
+    } else {
+      this.stopEngine();
+    }
+    if (maneuvering && this.maneuverCooldown === 0) {
+      this.tone({ freq: 260, endFreq: 190, type: "triangle", duration: 0.07, gain: 0.025 });
+      this.maneuverCooldown = 0.24;
     }
     if (transferring && this.transferCooldown === 0) {
-      this.tone({ freq: 520, endFreq: 680, type: "sine", duration: 0.07, gain: 0.05 });
-      this.transferCooldown = 0.16;
+      this.tone({ freq: 520, endFreq: 680, type: "sine", duration: 0.07, gain: 0.04 });
+      this.transferCooldown = 0.3;
     }
   }
 
@@ -116,8 +196,8 @@ export class SoundEngine {
     this.tone({ freq: 660, type: "triangle", duration: 0.18, gain: 0.16, delay: 0.07 });
   }
 
-  playDisconnect() {
-    this.tone({ freq: 520, endFreq: 340, type: "sine", duration: 0.16, gain: 0.12 });
+  playDisconnect(delay = 0) {
+    this.tone({ freq: 520, endFreq: 340, type: "sine", duration: 0.16, gain: 0.12, delay });
   }
 
   playError() {
@@ -126,10 +206,7 @@ export class SoundEngine {
 
   playFuelJet(destroyed = false) {
     this.tone({ freq: 280, endFreq: 110, type: "sawtooth", duration: 0.16, gain: 0.14 });
-    if (destroyed) {
-      this.tone({ freq: 180, endFreq: 55, type: "square", duration: 0.26, gain: 0.16, delay: 0.05 });
-      this.tone({ freq: 540, endFreq: 880, type: "triangle", duration: 0.18, gain: 0.12, delay: 0.09 });
-    }
+    if (destroyed) this.playExplosion();
   }
 
   playCollision(heavy = true) {
@@ -142,27 +219,55 @@ export class SoundEngine {
     });
   }
 
-  playVictory() {
-    this.tone({ freq: 440, type: "triangle", duration: 0.16, gain: 0.14, delay: 0 });
-    this.tone({ freq: 554.37, type: "triangle", duration: 0.16, gain: 0.14, delay: 0.1 });
-    this.tone({ freq: 659.25, type: "triangle", duration: 0.24, gain: 0.16, delay: 0.2 });
-    this.tone({ freq: 880, type: "sine", duration: 0.36, gain: 0.16, delay: 0.32 });
+  playDamage() {
+    this.tone({ freq: 360, endFreq: 175, type: "square", duration: 0.12, gain: 0.08 });
   }
 
-  playDefeat() {
-    this.tone({ freq: 310, endFreq: 210, type: "sawtooth", duration: 0.22, gain: 0.13, delay: 0 });
-    this.tone({ freq: 210, endFreq: 110, type: "sawtooth", duration: 0.34, gain: 0.14, delay: 0.18 });
+  playExplosion() {
+    this.tone({ freq: 180, endFreq: 48, type: "sawtooth", duration: 0.3, gain: 0.16 });
+    this.tone({ freq: 540, endFreq: 880, type: "triangle", duration: 0.16, gain: 0.08, delay: 0.08 });
+  }
+
+  playTransferComplete() {
+    this.tone({ freq: 660, type: "triangle", duration: 0.13, gain: 0.11 });
+    this.tone({ freq: 880, type: "sine", duration: 0.2, gain: 0.12, delay: 0.12 });
+  }
+
+  playLevelComplete() {
+    this.tone({ freq: 523.25, type: "triangle", duration: 0.14, gain: 0.11 });
+    this.tone({ freq: 659.25, type: "triangle", duration: 0.2, gain: 0.12, delay: 0.13 });
+  }
+
+  playVictory() {
+    this.tone({ freq: 440, type: "triangle", duration: 0.16, gain: 0.14, delay: 0.46 });
+    this.tone({ freq: 554.37, type: "triangle", duration: 0.16, gain: 0.14, delay: 0.56 });
+    this.tone({ freq: 659.25, type: "triangle", duration: 0.24, gain: 0.16, delay: 0.66 });
+    this.tone({ freq: 880, type: "sine", duration: 0.36, gain: 0.16, delay: 0.78 });
+  }
+
+  playDefeat(delay = 0) {
+    this.tone({ freq: 310, endFreq: 210, type: "sawtooth", duration: 0.22, gain: 0.13, delay });
+    this.tone({ freq: 210, endFreq: 110, type: "sawtooth", duration: 0.34, gain: 0.14, delay: delay + 0.18 });
   }
 
   destroy() {
-    for (const osc of this.musicNodes) {
+    this.gameplayActive = false;
+    for (const { osc } of this.musicNodes) {
       try {
         osc.stop();
-      } catch {
-        // Ignore already stopped oscillators.
+      } catch (error) {
+        console.warn("Could not stop a background audio oscillator.", error);
       }
     }
     this.musicNodes.length = 0;
+    for (const osc of this.engineNodes) {
+      try {
+        osc.stop();
+      } catch (error) {
+        console.warn("Could not stop an engine audio oscillator.", error);
+      }
+    }
+    this.engineNodes.length = 0;
     if (this.context) {
       this.context.close().catch(() => {});
       this.context = null;

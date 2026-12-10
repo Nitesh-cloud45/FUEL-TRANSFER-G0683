@@ -28,6 +28,7 @@ export class Game {
     this.input = new InputController();
     this.camera = new Camera();
     this.audio = new SoundEngine();
+    this.unsubscribeAudioState = this.state.subscribe((state) => this.audio.setGameState(state));
     this.environment = new SpaceEnvironment();
     this.particles = new ParticleSystem();
     this.level = LEVEL_1;
@@ -408,7 +409,8 @@ export class Game {
             this.bestStability = Math.max(this.bestStability, dockingUpdate.stability.overall);
           }
           const stability = dockingUpdate?.stability?.overall ?? 0;
-          this.transfer.update(
+          const wasRescued = activeReceiver?.rescued === true;
+          const transferCompleted = this.transfer.update(
             delta,
             this.player,
             activeReceiver,
@@ -416,8 +418,10 @@ export class Game {
             this.input.isDown("KeyF"),
             stability,
           );
+          if (transferCompleted && !wasRescued) this.audio.playTransferComplete();
           this.completedReceivers = this.receivers.filter((receiver) => receiver.rescued).length;
           if (dockingUpdate?.completed && this.state.current === GAME_CONFIG.states.PLAYING) {
+            this.audio.playLevelComplete();
             const allRescued = this.receivers.every((receiver) => (
               receiver.rescued && receiver.transferred >= receiver.requiredFuel - 0.001
             ));
@@ -436,7 +440,7 @@ export class Game {
               this.updateTargetReceiver();
               const rescuedName = dockingUpdate.receiver?.name ?? "SHIP";
               this.docking.showFeedback(`${rescuedName} RESCUED · NEXT: ${this.receiver.name}`, 3);
-              this.audio.playDisconnect();
+              this.audio.playDisconnect(0.38);
             }
           } else if (
             this.state.current === GAME_CONFIG.states.PLAYING
@@ -453,8 +457,10 @@ export class Game {
           }
         }
         this.audio.update(delta, {
-          thrusting: this.player.enginePower > 0 || this.player.reversePower > 0,
+          thrusting: this.player.enginePower > 0,
+          reversing: this.player.reversePower > 0,
           transferring: this.transfer.active,
+          maneuvering: this.input.isDown("ArrowLeft", "KeyA", "ArrowRight", "KeyD"),
         });
       }
     } else {
@@ -700,14 +706,16 @@ export class Game {
         14,
         18,
       );
-      this.audio.playCollision(true);
+      this.audio.playCollision(contact.impactSpeed >= 90);
+      this.audio.playDamage();
       this.docking.showFeedback(
         `${source} impact · ${ship.name} hull ${Math.ceil(ship.hull)}%`,
       );
       if (ship.hull <= 0) {
         this.gameOverReason = "hull";
         this.state.set(GAME_CONFIG.states.GAME_OVER);
-        this.audio.playDefeat();
+        this.audio.playExplosion();
+        this.audio.playDefeat(0.3);
       }
     }
   }
@@ -715,6 +723,7 @@ export class Game {
   destroy() {
     this.loop.stop();
     this.input.destroy();
+    this.unsubscribeAudioState();
     this.audio.destroy();
     window.removeEventListener("resize", this.onResize);
   }
